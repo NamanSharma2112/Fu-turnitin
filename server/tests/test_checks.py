@@ -14,6 +14,7 @@ import pytest
 from backstage import BEES, COLD, INVENTED, TURTLES, WRONG_YEAR, Backstage, Browser, thesis
 from fakes import CROSSREF, DATACITE, OPENALEX, REGISTRY
 from sqlalchemy import select, text, update
+from thesis_checker.services import Sent
 from thesis_server import jobs, work
 from thesis_server.logs import WithoutMessages, set_up_logging
 from thesis_server.tables import Check, Outbound
@@ -223,6 +224,29 @@ class TestWhenThingsGoWrong:
         assert sent == so_far  # nothing more left the server
         async with backstage.database.session() as session:
             assert (await session.scalars(select(Outbound))).all() == []
+
+    async def test_deleting_and_saving_at_the_same_moment(self, backstage: Backstage) -> None:
+        ann, project, check = await self.waiting_check(backstage)
+        async with backstage.database.session() as session:
+            diary = work._Diary(backstage.database, await session.get_one(Check, check))
+            # Makes saving slow enough for the deletion to come in halfway.
+            for command in (
+                "CREATE FUNCTION dawdle() RETURNS trigger LANGUAGE plpgsql AS "
+                "'BEGIN PERFORM pg_sleep(0.3); RETURN NEW; END'",
+                "CREATE TRIGGER dawdle AFTER UPDATE ON checks FOR EACH ROW EXECUTE FUNCTION dawdle()",
+            ):
+                await session.execute(text(command))
+        try:
+            diary.sent.append(Sent("Crossref", "Reference search", "Bees"))
+            saving = asyncio.create_task(diary.save())
+            await asyncio.sleep(0.1)
+            assert (await ann.delete(f"/api/projects/{project}")).status_code == 204
+            await saving
+        finally:
+            async with backstage.database.session() as session:
+                await session.execute(text("DROP FUNCTION dawdle CASCADE"))
+        with pytest.raises(work.Deleted):
+            await diary.save()
 
     async def test_an_error_is_reported_without_quoting_the_thesis(
         self, backstage: Backstage, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture

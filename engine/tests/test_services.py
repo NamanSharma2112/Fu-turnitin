@@ -14,6 +14,7 @@ from thesis_checker.services import Caller, Crossref, DataCite, DoiRegistry, Ope
 from thesis_checker.services import crossref as crossref_service
 from thesis_checker.services import datacite as datacite_service
 from thesis_checker.services import openalex as openalex_service
+from thesis_checker.services.base import doi_link
 
 PROSPECT = Work(
     "Prospect Theory: An Analysis of Decision under Risk",

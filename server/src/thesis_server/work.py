@@ -23,7 +23,7 @@ from .database import Database
 from .files import Files
 from .reading import read_safely
 from .settings import Settings
-from .tables import Check, CheckState, FailedLogin, Login, Outbound, Result, Revision, RevisionState
+from .tables import Check, CheckState, FailedLogin, Login, Outbound, Project, Result, Revision, RevisionState
 
 log = logging.getLogger(__name__)
 MOST_ATTEMPTS = 3
@@ -196,6 +196,13 @@ class _Diary:
     async def save(self) -> None:
         entries, self.sent[:] = list(self.sent), []
         async with self._database.session() as session:
+            # Deleting a project locks the project and then its checks. In the other order, the two could block
+            # each other for good, and Postgres would break one of them off.
+            await session.execute(
+                select(Project.id)
+                .where(Project.id == self._check.project_id)
+                .with_for_update(key_share=True, read=True)
+            )
             still_there = await session.scalar(
                 update(Check).where(Check.id == self._check.id).values(done=self._done).returning(Check.id)
             )
