@@ -23,6 +23,24 @@ The run fails if a target is missed, or if a score is more than 2 points below t
 - No invented reference is marked "Verified".
 - At most 5% of the genuine ones are marked "Details differ".
 
+## Results
+
+The first run, on 28 December 2026, live and without any keys. Nothing was changed after seeing it.
+
+| | Verified | Details differ | Couldn't verify |
+|---|---|---|---|
+| 100 genuine | 79 | 2 | 19 |
+| 30 with wrong details | 3 | 25 | 2 |
+| 20 invented | 0 | 0 | 20 |
+
+Both targets are met. The run took 153 seconds and used $0.0164 of OpenAlex's free $0.10 a day.
+
+- **The 3 wrong details that were verified** each came with a note, such as "The database gives 1985". The tool treats a year that is one off, or an older edition of a book, as something to check and not as an error.
+- **The 19 genuine ones it couldn't verify** are mostly books, book chapters, reports, web pages and theses that none of the databases hold. DataCite stopped answering during the run, which may have cost a few.
+- **The 2 false alarms** were a paper mistaken for another one with nearly the same title, and a chapter cited under the title of its book.
+
+With 20 invented references, a clean result still leaves room: the true rate of wrongly verified ones could be as high as 14% (95% confidence).
+
 ## Where the references come from
 
 The genuine ones are lines from the reference lists of theses, articles and books published between 2006 and 2019, taken from [OpenAlex](https://openalex.org) (CC0). `found_in` is the work that cites them. They were printed before AI writing tools were common, so an AI tool didn't invent them. They keep the flaws they were found with, such as broken hyphenation, missing titles and typing slips.
