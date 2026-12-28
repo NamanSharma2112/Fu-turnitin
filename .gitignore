@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+
+# Web
+node_modules/
+web/dist/
+web/test-results/
+web/playwright-report/
+
+# Local settings and data. Never commit theses, keys or restricted datasets.
+.env
+data/
+*.docx
+!engine/tests/fixtures/*.docx
+pan25*/

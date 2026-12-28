@@ -1,0 +1,66 @@
+import pytest
+from thesis_checker.models import Person
+from thesis_checker.text import family_keys, fold, plain, same_name, split_name
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Café <i>Müller</i> &amp; Søn", "cafe muller son"),
+        ("NF-κB", "nf kappab"),
+        ("O’Brien's", "obriens"),
+        ("ﬁeld work", "field work"),
+        ("Straße", "strasse"),
+    ],
+)
+def test_fold(text: str, expected: str) -> None:
+    assert fold(text) == expected
+
+
+def test_plain_keeps_a_lone_less_than_sign() -> None:
+    assert plain("Effects at p < 0.05 and q > 2") == "Effects at p < 0.05 and q > 2"
+
+
+@pytest.mark.parametrize(
+    ("name", "family", "given"),
+    [
+        ("Smith, John A.", "Smith", "John A."),
+        ("John A. Smith", "Smith", "John A."),
+        ("Ludwig van Beethoven", "van Beethoven", "Ludwig"),
+        ("Jiang ZD", "Jiang", "ZD"),
+        ("Martin Luther King, Jr.", "King", "Martin Luther"),
+        ("UNESCO", "UNESCO", ""),
+    ],
+)
+def test_split_name(name: str, family: str, given: str) -> None:
+    assert split_name(name) == Person(family=family, given=given)
+
+
+@pytest.mark.parametrize(
+    ("person", "printed"),
+    [
+        (Person(family="Müller", given="Jan"), "mueller"),
+        (Person(family="van der Berg", given="Anna"), "berg"),
+        (Person(family="Abu-Saad", given="Ismael"), "abusaad"),
+        (Person(family="Dae-wook", given="KIM"), "kim"),  # stored back to front
+        (Person(family="Ullastres", given="Álvaro Marchesi"), "marchesi"),  # two family names
+    ],
+)
+def test_family_keys_cover_the_ways_a_name_is_printed(person: Person, printed: str) -> None:
+    assert printed in family_keys(person)
+
+
+@pytest.mark.parametrize(
+    ("one", "other", "same"),
+    [
+        ("lazer", "lazar", False),
+        ("tversky", "tverski", True),
+        ("bogdonoff", "boydonaff", False),
+        ("smith", "smyth", False),
+        ("lee", "li", False),
+        ("chen", "chan", False),
+        ("johnson", "robinson", False),
+    ],
+)
+def test_same_name(one: str, other: str, same: bool) -> None:
+    assert same_name(one, other) is same

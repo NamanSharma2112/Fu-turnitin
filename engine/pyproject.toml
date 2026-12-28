@@ -1,0 +1,21 @@
+[project]
+name = "thesis-checker"
+version = "0.1.0"
+description = "Checks the references in a thesis or paper against open scholarly databases."
+requires-python = ">=3.12"
+dependencies = [
+  "httpx>=0.28",
+  "lxml>=5.3",
+  "pydantic>=2.10",
+  "rapidfuzz>=3.10",
+]
+
+[project.scripts]
+thesis-checker = "thesis_checker.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/thesis_checker"]

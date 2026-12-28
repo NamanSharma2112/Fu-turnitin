@@ -1,0 +1,307 @@
+"""When a record is the work a reference means, and which details count as wrong.
+
+These are the rules that decide what the author is told, so each case is a reference as somebody might print it.
+"""
+
+from __future__ import annotations
+
+import pytest
+from thesis_checker.compare import Printed, Verdict, compare
+from thesis_checker.models import Person, Record, Reference, RefType
+
+
+def record(title: str, *names: str, year: int | None = None, **details: object) -> Record:
+    authors = [Person(family=n.split(", ")[0], given=n.partition(", ")[2]) for n in names]
+    return Record(service="Test", title=title, authors=authors, years=[year] if year else [], **details)  # type: ignore[arg-type]
+
+
+PROSPECT = record(
+    "Prospect Theory: An Analysis of Decision under Risk",
+    "Kahneman, Daniel",
+    "Tversky, Amos",
+    year=1979,
+    venue="Econometrica",
+    volume="47",
+    first_page="263",
+    last_page="291",
+    type=RefType.ARTICLE,
+)
+RESNET = record(
+    "Deep Residual Learning for Image Recognition",
+    "He, Kaiming",
+    "Zhang, Xiangyu",
+    "Ren, Shaoqing",
+    "Sun, Jian",
+    year=2016,
+    venue="2016 IEEE Conference on Computer Vision and Pattern Recognition (CVPR)",
+    first_page="770",
+    last_page="778",
+    type=RefType.CONFERENCE,
+)
+SLOW = record(
+    "Thinking, Fast and Slow", "Kahneman, Daniel", year=2011, venue="Farrar, Straus and Giroux", type=RefType.BOOK
+)
+
+
+def check(raw: str, against: Record, **fields: object) -> Verdict:
+    return compare(Printed(Reference(id="r1", raw=raw, **fields)), against)  # type: ignore[arg-type]
+
+
+def wrong(verdict: Verdict) -> list[str]:
+    assert verdict.same_work
+    return [d.field for d in verdict.differences]
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # the common styles
+        "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47(2), 263–291.",
+        "Kahneman D, Tversky A. Prospect theory: an analysis of decision under risk. Econometrica. 1979;47(2):263-91.",
+        "D. Kahneman and A. Tversky, “Prospect theory: An analysis of decision under risk,” Econometrica, vol. 47, pp. 263–291, 1979.",
+        "Kahneman, Daniel, and Amos Tversky. 1979. “Prospect Theory: An Analysis of Decision under Risk.” Econometrica 47: 263-91.",
+        "KAHNEMAN, D.; TVERSKY, A. Prospect theory: an analysis of decision under risk. Econometrica, v. 47, p. 263-291, 1979.",
+        # shortened
+        "Kahneman, D. et al. (1979) Prospect theory. Econometrica 47, 263-291",
+        "Kahneman, D., Tversky, A., 1979. Prospect theory: an analysis of decision under risk.",
+        # damaged on the way out of a PDF
+        "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analy- sis of deci-sion under risk. Econometrica, 47, 263.",
+        "Kahneman, D., & Tversky, A. (1979). Prospect the ory: An analysis of decision under risk. Econometrica, 47, 263.",
+        # small slips that don't stop anybody from finding it
+        "Kahneman, D., & Tversky, A. (1979). Prospect theory: Analysis of decisions under risk. Econometrica, 47, 263-291.",
+        "Kahnemann, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291.",
+    ],
+)
+def test_a_correct_reference_in_any_style_is_verified(raw: str) -> None:
+    assert check(raw, PROSPECT).agrees
+
+
+@pytest.mark.parametrize(
+    ("raw", "field"),
+    [
+        ("Kahneman, D., & Tversky, A. (1997). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291.", "year"),
+        ("Kahneman, D., & Thaler, R. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291.", "authors"),
+        ("Okafor, B., & Lindqvist, P. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291.", "authors"),
+        ("Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of memory under stress. Econometrica, 47, 263-291.", "title"),
+        ("Kahneman, D., & Tversky, A. (1979). Prospect theory: A model of consumer choice. Econometrica, 47, 263-291.", "title"),
+    ],
+)  # fmt: skip
+def test_a_wrong_detail_is_pointed_out(raw: str, field: str) -> None:
+    assert wrong(check(raw, PROSPECT)) == [field]
+
+
+def test_a_difference_shows_both_sides() -> None:
+    raw = (
+        "Kahneman, D., & Thaler, R. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263."
+    )
+    difference = check(raw, PROSPECT).differences[0]
+    assert "Thaler" in difference.printed
+    assert difference.found == "Daniel Kahneman, Amos Tversky"
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        # An invented title that begins like a real one
+        "He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for crop insurance pricing in Kenya. Agricultural Finance, 3.",
+        # The right title with nobody's name to compare, and nothing else that points to it
+        "Deep residual learning for image recognition. 2009. Unpublished notes.",
+        # Made-up authors, and neither the journal nor the pages of the real one
+        "Okafor, B. (2016). Deep residual learning for image recognition. African Journal of Imaging, 12, 1-9.",
+        # Nothing in common
+        "Okafor, B. (2016). Trade routes of the southern Sahara. Lagos: University Press.",
+    ],
+)
+def test_a_lookalike_is_not_the_same_work(raw: str) -> None:
+    assert not check(raw, RESNET).same_work
+
+
+def test_nothing_is_verified_when_the_record_has_no_authors() -> None:
+    nameless = record(
+        "Prospect Theory: An Analysis of Decision under Risk",
+        year=1979,
+        venue="Econometrica",
+        volume="47",
+        first_page="263",
+    )
+    raw = "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291."
+    assert not check(raw, nameless).same_work
+
+
+def test_a_short_title_alone_does_not_identify_a_work() -> None:
+    raw = "Brown, T. (1998). Introduction. Oxford: Blackwell."
+    assert not check(raw, record("Introduction", "Brown, Mary", year=2004)).same_work
+
+
+class TestYears:
+    def test_one_year_apart_is_only_worth_a_remark(self) -> None:
+        verdict = check(
+            "Kahneman D, Tversky A. Prospect theory: an analysis of decision under risk. Econometrica. 1980;47:263.",
+            PROSPECT,
+        )
+        assert verdict.agrees
+        assert any("1979" in note for note in verdict.notes)
+
+    def test_books_are_reissued(self) -> None:
+        verdict = check("Kahneman, D. (2015). Thinking, fast and slow. New York: Farrar, Straus and Giroux.", SLOW)
+        assert not verdict.differences
+        assert any("2011" in note and "edition" in note for note in verdict.notes)
+
+    def test_a_year_inside_the_title_is_not_the_date(self) -> None:
+        deaths = record(
+            "Deaths: Final Data for 2010",
+            "Murphy, Sherry L.",
+            "Xu, Jiaquan",
+            "Kochanek, Kenneth D.",
+            year=2013,
+            venue="National Vital Statistics Reports",
+            volume="61",
+            type=RefType.ARTICLE,
+        )
+        good = (
+            "Murphy SL, Xu J, Kochanek KD. Deaths: final data for 2010. National Vital Statistics Reports 2013;61(4)."
+        )
+        bad = "Murphy SL, Xu J, Kochanek KD. Deaths: final data for 2010. National Vital Statistics Reports 2006;61(4)."
+        assert check(good, deaths).agrees
+        assert wrong(check(bad, deaths)) == ["year"]
+
+    def test_page_numbers_are_not_years(self) -> None:
+        paper = record(
+            "On the origin of small towns",
+            "Lee, Ann",
+            year=1994,
+            venue="Urban History",
+            volume="8",
+            first_page="1987",
+            type=RefType.ARTICLE,
+        )
+        assert check("Lee, A. (1994). On the origin of small towns. Urban History, 8, 1987-1999.", paper).agrees
+
+    def test_the_printed_version_counts_before_an_earlier_one(self) -> None:
+        preprint = record(
+            RESNET.title,
+            *[f"{a.family}, {a.given}" for a in RESNET.authors],
+            year=2015,
+            venue="arXiv",
+            type=RefType.PREPRINT,
+        )
+        raw = (
+            "He, K., Zhang, X., Ren, S., & Sun, J. (2013). Deep residual learning for image recognition. CVPR, 770-778."
+        )
+        published, early = check(raw, RESNET), check(raw, preprint)
+        assert not early.differences  # taken alone, a preprint can be older or newer than what is cited
+        assert wrong(published) == ["year"]
+        assert published.rank > early.rank
+
+    def test_an_agreeing_version_counts_before_a_differing_one(self) -> None:
+        reprint = record(
+            PROSPECT.title,
+            "Kahneman, Daniel",
+            "Tversky, Amos",
+            year=2013,
+            venue="World Scientific Handbook",
+            type=RefType.CHAPTER,
+        )
+        raw = "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk."
+        assert check(raw, PROSPECT).rank > check(raw, reprint).rank
+
+
+class TestNames:
+    def test_leaving_out_authors_is_only_worth_a_remark(self) -> None:
+        verdict = check(
+            "He, K. (2016). Deep residual learning for image recognition. CVPR, 770-778.",
+            RESNET,
+            title="Deep residual learning for image recognition",
+            authors=[Person(family="He", given="K.")],
+            year=2016,
+        )
+        assert verdict.agrees
+        assert any("4 authors" in note for note in verdict.notes)
+
+    @pytest.mark.parametrize("raw", [
+        "Müller, Jörg & Søndergaard, Åse (2005). Rivers of the high north. Hydrology Letters 9, 44-61.",
+        "Mueller J, Sondergaard A. Rivers of the high north. Hydrology Letters 2005;9:44-61.",
+        "J. Muller, Å. Søndergaard, Rivers of the high north, Hydrology Letters 9 (2005) 44–61.",
+    ])  # fmt: skip
+    def test_accents_can_be_printed_in_several_ways(self, raw: str) -> None:
+        rivers = record(
+            "Rivers of the High North",
+            "Müller, Jörg",
+            "Søndergaard, Åse",
+            year=2005,
+            venue="Hydrology Letters",
+            volume="9",
+            first_page="44",
+            type=RefType.ARTICLE,
+        )
+        assert check(raw, rivers).agrees
+
+    def test_organisations_can_be_printed_as_acronyms(self) -> None:
+        guideline = record(
+            "Guidelines for the Treatment of Malaria", "World Health Organization", year=2015, type=RefType.BOOK
+        )
+        assert check("WHO. Guidelines for the treatment of malaria. Geneva: WHO, 2015.", guideline).agrees
+
+    def test_a_record_with_a_single_author_may_be_incomplete(self) -> None:
+        partial = record("Mapping the Harbour Quarter of Bergen", "Dahl, Kari", year=1999, type=RefType.BOOK)
+        verdict = check(
+            "Dahl, K. & Moen, T. (1999). Mapping the harbour quarter of Bergen. Oslo: Fagbokforlaget.", partial
+        )
+        assert verdict.agrees
+        assert any("Moen" in note for note in verdict.notes)
+
+
+class TestTitles:
+    def test_a_translated_title_is_not_an_error(self) -> None:
+        translated = record(
+            "Effects of light on the growth of young oak trees",
+            "Weber, Klaus",
+            year=1988,
+            venue="Forstarchiv",
+            volume="59",
+            first_page="101",
+            type=RefType.ARTICLE,
+        )
+        verdict = check(
+            "Weber, K. (1988): Der Einfluss des Lichts auf das Wachstum junger Eichen. Forstarchiv 59, 101-107.",
+            translated,
+        )
+        assert verdict.agrees
+        assert any("another language" in note for note in verdict.notes)
+
+    def test_opposites_are_not_typing_errors(self) -> None:
+        paper = record(
+            "Outcomes of hypotension during routine surgery",
+            "Lee, Ann",
+            year=2010,
+            venue="Anaesthesia",
+            volume="65",
+            first_page="12",
+            type=RefType.ARTICLE,
+        )
+        raw = "Lee A. Outcomes of hypertension during routine surgery. Anaesthesia 2010;65:12-19."
+        assert wrong(check(raw, paper)) == ["title"]
+
+    def test_greek_letters_and_numbers_have_many_spellings(self) -> None:
+        paper = record(
+            "NF-κB activation by interleukin-1β in two cell lines",
+            "Lee, Ann",
+            year=2003,
+            venue="Cell Signalling",
+            volume="15",
+            first_page="1",
+            type=RefType.ARTICLE,
+        )
+        assert check(
+            "Lee A. NF-kappaB activation by interleukin-1 beta in 2 cell lines. Cell Signalling 2003;15:1-9.", paper
+        ).agrees
+
+    def test_a_retraction_mark_is_not_part_of_the_title(self) -> None:
+        retracted = PROSPECT.model_copy(update={"title": "RETRACTED: " + PROSPECT.title, "retracted": True})
+        raw = "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47, 263-291."
+        assert check(raw, retracted).agrees
+
+    def test_some_styles_print_no_title_at_all(self) -> None:
+        verdict = check("Kahneman, D., Tversky, A., Econometrica 47 (1979) 263.", PROSPECT)
+        assert verdict.agrees
+        assert any("No title is printed" in note for note in verdict.notes)
