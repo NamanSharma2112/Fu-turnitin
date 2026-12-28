@@ -206,6 +206,13 @@ class TestReferenceManagers:
         assert any("1 citations" in note or "couldn't be read" in note for note in document.notes)
         assert raws(document) == LIST
 
+    def test_characters_that_cannot_be_saved_are_taken_out(self) -> None:
+        """JSON can hold half of an emoji, or a zero. No database takes those, and they can't be sent anywhere."""
+        work = csl("Bees \ud83d and\x00 flowers", "Maltz\ud83d, Ann", year=2000)
+        document = open_(p("Bees like flowers ", word.zotero("(Maltz, 2000)", work), "."))
+        assert document.references[0].title == "Bees and flowers"
+        assert "\\u0000" not in document.model_dump_json()
+
     def test_a_generated_list_needs_no_heading(self) -> None:
         listing = (
             f'<w:p><w:r><w:fldChar w:fldCharType="begin"/></w:r><w:r><w:instrText> ADDIN ZOTERO_BIBL </w:instrText></w:r>'

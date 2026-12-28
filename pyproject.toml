@@ -1,5 +1,5 @@
 [tool.uv.workspace]
-members = ["engine"]
+members = ["engine", "server"]
 
 [dependency-groups]
 dev = [
@@ -7,6 +7,7 @@ dev = [
   "mypy>=2.5",
   "pytest>=9.2",
   "pytest-asyncio>=1.5",
+  "pytest-xdist>=3.8",
   "ruff>=0.17",
 ]
 
@@ -23,8 +24,9 @@ ignore = [
 ]
 
 [tool.ruff.lint.per-file-ignores]
-"**/tests/**" = ["S", "E501"]
+"**/tests/**" = ["S", "E501", "ASYNC110"]
 "evals/**" = ["S", "E501"]
+"server/src/thesis_server/migrations/versions/**" = ["E501"]
 
 [tool.mypy]
 python_version = "3.12"
@@ -35,6 +37,6 @@ warn_unreachable = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "--import-mode=importlib"
-pythonpath = ["engine/tests", "evals/references"]
-testpaths = ["engine/tests", "evals"]
+pythonpath = ["engine/tests", "evals/references", "server/tests"]
+testpaths = ["engine/tests", "evals", "server/tests"]
 filterwarnings = ["error"]

@@ -5,6 +5,7 @@ They answer in the same form as the real services, from a short list of works.
 
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 from collections.abc import Callable, Iterable
@@ -12,9 +13,34 @@ from dataclasses import dataclass, field
 from urllib.parse import unquote
 
 import httpx
+import pytest
+from thesis_checker import pipeline
+from thesis_checker.services import base
 from thesis_checker.text import fold
 
 OPENALEX, CROSSREF, DATACITE, REGISTRY = "api.openalex.org", "api.crossref.org", "api.datacite.org", "doi.org"
+
+
+class Clock:
+    """Time that passes only when somebody sleeps, so waiting costs nothing and can be measured."""
+
+    def __init__(self) -> None:
+        self.now = 1000.0
+
+    @classmethod
+    def replacing(cls, monkeypatch: pytest.MonkeyPatch) -> Clock:
+        clock = cls()
+        monkeypatch.setattr(base, "monotonic", clock.monotonic)
+        monkeypatch.setattr(pipeline, "monotonic", clock.monotonic)
+        monkeypatch.setattr(base, "sleep", clock.sleep)
+        return clock
+
+    def monotonic(self) -> float:
+        return self.now
+
+    async def sleep(self, seconds: float) -> None:
+        self.now += seconds
+        await asyncio.sleep(0)
 
 
 @dataclass

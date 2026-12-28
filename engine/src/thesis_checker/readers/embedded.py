@@ -25,6 +25,7 @@ _BIBLIOGRAPHY = re.compile(r"\s*(?:ADDIN\s+(?:ZOTERO_BIBL|EN\.REFLIST|Mendeley B
 _WORD_CITATION = re.compile(r"\s*CITATION\s+(\S+)", re.I)
 _CSL = re.compile(r"\s*ADDIN\s+(?:ZOTERO_ITEM\s+)?CSL_CITATION", re.I)
 _ENDNOTE = re.compile(r"\s*ADDIN\s+EN\.CITE", re.I)
+_UNUSABLE = re.compile(r"[\x00-\x1f\x7f\ud800-\udfff]+")
 
 _CSL_TYPES = {
     "article-journal": RefType.ARTICLE, "article-magazine": RefType.ARTICLE, "article-newspaper": RefType.ARTICLE,
@@ -94,7 +95,8 @@ def _csl_items(text: str) -> Items:
 
 
 def _text(value: Any) -> str:
-    return str(value) if isinstance(value, (str, int, float)) else ""
+    """JSON can spell out characters that can't be saved or sent, such as half of an emoji."""
+    return _UNUSABLE.sub(" ", str(value)) if isinstance(value, (str, int, float)) else ""
 
 
 def _from_csl(data: dict[str, Any]) -> Fields:
