@@ -1,0 +1,10 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true, "root": ".." },
+  "files": { "includes": ["**", "!src/api/types.ts", "!package-lock.json"] },
+  "formatter": { "indentStyle": "space", "lineWidth": 110 },
+  "linter": {
+    "enabled": true,
+    "rules": { "preset": "recommended", "style": { "noDescendingSpecificity": "off" } }
+  }
+}

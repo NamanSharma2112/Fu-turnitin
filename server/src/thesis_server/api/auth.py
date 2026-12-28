@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..passwords import hash_password, is_correct, problem_with
 from ..tables import FailedLogin, Login, User
-from .access import Me, Session, Shared, SignedIn, clear_cookie, end_login, set_cookie, start_login
+from .access import Me, Services, Session, Shared, SignedIn, clear_cookie, end_login, set_cookie, start_login
 from .shapes import Credentials, MeOut, NewPassword
 
 router = APIRouter(prefix="/api/auth", tags=["auth"])
@@ -38,12 +38,12 @@ async def login(credentials: Credentials, request: Request, response: Response, 
         )
         me = await start_login(session, user)
     set_cookie(response, shared.settings, me.token)
-    return _about(me)
+    return _about(me, shared)
 
 
 @router.get("/me")
-async def who_am_i(me: Me) -> MeOut:
-    return _about(me)
+async def who_am_i(me: Me, shared: Shared) -> MeOut:
+    return _about(me, shared)
 
 
 @router.post("/logout", status_code=204)
@@ -69,11 +69,11 @@ async def change_password(
     await session.execute(delete(Login).where(Login.user_id == me.user.id))
     fresh = await start_login(session, me.user)
     set_cookie(response, shared.settings, fresh.token)
-    return _about(fresh)
+    return _about(fresh, shared)
 
 
-def _about(me: SignedIn) -> MeOut:
-    return MeOut(email=me.user.email, csrf_token=me.csrf_token)
+def _about(me: SignedIn, shared: Services) -> MeOut:
+    return MeOut(email=me.user.email, csrf_token=me.csrf_token, largest_upload=shared.settings.largest_upload)
 
 
 async def _refuse_if_too_many(session: AsyncSession, attempt: FailedLogin) -> None:

@@ -10,7 +10,8 @@ from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.exc import IntegrityError
-from thesis_checker import Document
+from thesis_checker import Document, Reference
+from thesis_checker.guess import guess_title
 from thesis_checker.models import CitationProblem
 
 from ..tables import Check, CheckedByHand, CheckState, Result, Revision, RevisionState
@@ -78,6 +79,7 @@ async def get_report(check: OwnCheck, session: Session) -> ReportOut:
                 "looked_up_at": row.looked_up_at,
                 "checked_by_hand": by_hand.get(row.reference_key),
                 "cited_in": cited_in.get(row.result["reference"]["id"], []),
+                "title": guess_title(Reference.model_validate(row.result["reference"])),
             }
         )
         for row in rows

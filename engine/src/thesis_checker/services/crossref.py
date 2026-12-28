@@ -9,7 +9,7 @@ import httpx
 
 from ..models import Person, Record, RefType
 from ..text import plain
-from .base import Caller, OnSend, batches, is_about_another_work, kind, says_retracted
+from .base import Caller, OnSend, batches, doi_link, is_about_another_work, kind, says_retracted
 
 _SELECT = (
     "DOI,type,title,subtitle,original-title,author,editor,issued,published-print,published-online,"
@@ -89,7 +89,7 @@ def to_record(item: dict[str, Any]) -> Record | None:
         last_page=last_page or None,
         type=kind(item.get("type"), _TYPES),
         doi=doi or None,
-        url=f"https://doi.org/{doi}" if doi else None,
+        url=doi_link(doi),
         retracted=says_retracted(title) or any(u.get("type") in _PULLED for u in item.get("updated-by") or []),
     )
 

@@ -81,7 +81,9 @@ async def upload(
     name = _clean(unquote(x_file_name))
     suffix = PurePosixPath(name).suffix.lower()
     if suffix not in READERS:
-        raise HTTPException(415, "Upload a Word file (.docx), a BibTeX file (.bib) or a RIS file (.ris).")
+        raise HTTPException(
+            415, "Upload a Word file (.docx), a BibTeX file (.bib) or a RIS file (.ris). Other files can't be read yet."
+        )
     too_large = HTTPException(413, f"This file is larger than {limit // 1024**2} MB.")
     if int(request.headers.get("content-length") or 0) > limit:
         raise too_large

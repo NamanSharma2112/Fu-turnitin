@@ -313,6 +313,13 @@ class TestDataCite:
         assert (record.venue, record.other_titles) == ("Zenodo", ["Ein Datensatz"])
 
 
+def test_links_work_for_unusual_dois() -> None:
+    assert doi_link("10.1000/bees_2-1.x") == "https://doi.org/10.1000/bees_2-1.x"
+    assert doi_link("10.1002/(SICI)16<1661::AID>3.0;2-2") == "https://doi.org/10.1002/(SICI)16%3C1661::AID%3E3.0;2-2"
+    assert doi_link("10.1000/a#b?c%d") == "https://doi.org/10.1000/a%23b%3Fc%25d"
+    assert doi_link(None) is None
+
+
 async def test_doi_registry_knows_what_exists() -> None:
     services = FakeServices(registered={"10.1000/real"})
     async with httpx.AsyncClient(transport=services.transport) as http:

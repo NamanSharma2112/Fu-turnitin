@@ -9,7 +9,7 @@ import httpx
 from ..models import Record, Reference, RefType
 from ..place import Place
 from ..text import plain, split_name
-from .base import Caller, OnSend, batches, is_about_another_work, kind, says_retracted
+from .base import Caller, OnSend, batches, doi_link, is_about_another_work, kind, says_retracted
 
 _SELECT = "id,doi,title,publication_year,type,is_retracted,authorships,biblio,primary_location"
 _TYPES = {
@@ -151,7 +151,7 @@ def to_record(work: dict[str, Any]) -> Record | None:
         last_page=biblio.get("last_page"),
         type=kind(work.get("type"), _TYPES),
         doi=doi,
-        url=f"https://doi.org/{doi}" if doi else work.get("id"),
+        url=doi_link(doi) or work.get("id"),
         retracted=bool(work.get("is_retracted") or work.get("is_pulled")) or says_retracted(title),
     )
 
@@ -174,6 +174,6 @@ def _from_check(work: dict[str, Any]) -> Record | None:
         years=[work["publication_year"]] if work.get("publication_year") else [],
         venue=source.get("display_name") if isinstance(source, dict) else source,
         doi=doi,
-        url=f"https://doi.org/{doi}" if doi else work.get("id"),
+        url=doi_link(doi) or work.get("id"),
         retracted=bool(work.get("is_retracted") or work.get("is_pulled")) or says_retracted(title),
     )

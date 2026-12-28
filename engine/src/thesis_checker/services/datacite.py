@@ -8,7 +8,7 @@ import httpx
 
 from ..models import Person, Record, RefType
 from ..text import plain, split_name
-from .base import Caller, OnSend, batches, is_about_another_work, kind
+from .base import Caller, OnSend, batches, doi_link, is_about_another_work, kind
 
 _TYPES = {
     "journalarticle": RefType.ARTICLE, "text": RefType.OTHER, "book": RefType.BOOK, "bookchapter": RefType.CHAPTER,
@@ -61,7 +61,7 @@ def to_record(work: dict[str, Any]) -> Record | None:
         first_page=container.get("firstPage"),
         type=kind((work.get("types") or {}).get("resourceTypeGeneral"), _TYPES),
         doi=doi or None,
-        url=f"https://doi.org/{doi}" if doi else None,
+        url=doi_link(doi),
     )
 
 

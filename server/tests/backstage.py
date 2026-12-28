@@ -2,24 +2,29 @@
 
 from __future__ import annotations
 
-from collections.abc import AsyncIterator
-from contextlib import asynccontextmanager
+import os
+from collections.abc import AsyncIterator, Iterator
+from contextlib import asynccontextmanager, contextmanager
 from dataclasses import dataclass, field, replace
 from typing import Any
 from urllib.parse import quote
+from uuid import uuid4
 
 import httpx
+import psycopg
 import word
 from fakes import FakeServices, Work
 from fastapi import FastAPI
 from sqlalchemy import text
 from thesis_server.app import create_app
+from thesis_server.commands import migrate
 from thesis_server.database import Database
 from thesis_server.passwords import hash_password
 from thesis_server.settings import Settings
 from thesis_server.tables import User
 from thesis_server.work import Worker
 
+POSTGRES = os.environ.get("THESIS_TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/postgres")
 PASSWORD = "correct horse battery"
 _HASH = hash_password(PASSWORD)
 
@@ -44,6 +49,20 @@ def thesis(*references: str, body: str = "Stings are dangerous (Maltz, 2000).") 
         word.heading("References"),
         *map(word.p, references),
     )
+
+
+@contextmanager
+def temporary_database() -> Iterator[str]:
+    """An empty database, made by the same migrations as the real one."""
+    name = f"thesis_test_{uuid4().hex[:8]}"
+    with psycopg.connect(POSTGRES, autocommit=True) as server:
+        server.execute(f'CREATE DATABASE "{name}"')  # type: ignore[call-overload]
+        try:
+            url = POSTGRES.rsplit("/", 1)[0] + f"/{name}"
+            migrate(Settings(database_url=url))  # type: ignore[arg-type]
+            yield url
+        finally:
+            server.execute(f'DROP DATABASE "{name}" WITH (FORCE)')  # type: ignore[call-overload]
 
 
 class Browser(httpx.AsyncClient):

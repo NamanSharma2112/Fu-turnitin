@@ -34,6 +34,7 @@ class NewPassword(BaseModel):
 class MeOut(Out):
     email: str
     csrf_token: str
+    largest_upload: int  # bytes
 
 
 class ProjectIn(BaseModel):
@@ -104,6 +105,7 @@ class ResultOut(ReferenceResult):
     looked_up_at: datetime
     checked_by_hand: NoteOut | None = None
     cited_in: list[str] = []  # the words around each citation of it
+    title: str = ""  # as far as it can be told from the entry, for looking it up by hand
 
 
 class ReportOut(Out):
@@ -124,7 +126,3 @@ class OutboundOut(Out):
 class OutboundPage(Out):
     total: int
     entries: list[OutboundOut]
-
-
-class Problem(BaseModel):
-    detail: str

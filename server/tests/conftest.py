@@ -2,34 +2,22 @@
 
 from __future__ import annotations
 
-import os
 from collections.abc import AsyncIterator, Iterator
-from uuid import uuid4
 
 import psycopg
 import pytest
-from backstage import Backstage
+from backstage import Backstage, temporary_database
 from fakes import Clock
-from thesis_server.commands import migrate
 from thesis_server.settings import Settings
-
-POSTGRES = os.environ.get("THESIS_TEST_DATABASE_URL", "postgresql://postgres:postgres@localhost:5432/postgres")
 
 
 @pytest.fixture(scope="session")
 def database_url() -> Iterator[str]:
-    """An empty database, made by the same migrations as the real one."""
-    name = f"thesis_test_{uuid4().hex[:8]}"
     try:
-        server = psycopg.connect(POSTGRES, autocommit=True)
+        with temporary_database() as url:
+            yield url
     except psycopg.OperationalError as problem:
         pytest.exit(f"The server's tests need Postgres. Set THESIS_TEST_DATABASE_URL.\n{problem}", 1)
-    with server:
-        server.execute(f'CREATE DATABASE "{name}"')  # type: ignore[call-overload]
-        url = POSTGRES.rsplit("/", 1)[0] + f"/{name}"
-        migrate(Settings(database_url=url))  # type: ignore[arg-type]
-        yield url
-        server.execute(f'DROP DATABASE "{name}" WITH (FORCE)')  # type: ignore[call-overload]
 
 
 @pytest.fixture

@@ -37,6 +37,6 @@ warn_unreachable = true
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 addopts = "--import-mode=importlib"
-pythonpath = ["engine/tests", "evals/references", "server/tests"]
+pythonpath = ["engine/tests", "evals/references", "server/tests", "web"]
 testpaths = ["engine/tests", "evals", "server/tests"]
 filterwarnings = ["error"]

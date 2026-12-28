@@ -10,6 +10,7 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from time import monotonic
 from typing import Any, NoReturn
+from urllib.parse import quote
 
 import httpx
 
@@ -169,6 +170,11 @@ def _budget_spent(response: httpx.Response) -> bool:
 def batches[T](items: Sequence[T], size: int) -> Iterator[Sequence[T]]:
     for start in range(0, len(items), size):
         yield items[start : start + size]
+
+
+def doi_link(doi: str | None) -> str | None:
+    """Older DOIs hold characters that mean something else in an address, such as 10.1002/(SICI)…15/16<1661::AID…"""
+    return f"https://doi.org/{quote(doi, safe='/:;()')}" if doi else None
 
 
 def is_about_another_work(title: str) -> bool:

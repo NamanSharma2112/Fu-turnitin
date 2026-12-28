@@ -12,6 +12,7 @@ dist/
 node_modules/
 web/dist/
 web/test-results/
+web/test-samples/
 web/playwright-report/
 
 # Local settings and data. Never commit theses, keys or restricted datasets.
