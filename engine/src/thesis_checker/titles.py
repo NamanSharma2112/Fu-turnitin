@@ -40,13 +40,14 @@ class TitleMatch:
 
 
 def match_title(printed: Printed, record: Record) -> TitleMatch:
-    options = [o for recorded in (record.title, *record.other_titles) for o in _compare_versions(printed, recorded)]
+    titles = (record.title, *record.other_titles)
+    options = [o for recorded in titles for o in _compare_versions(printed, recorded, record.venue or "")]
     if not options:
         return TitleMatch(Title.DIFFERENT)
     return max(options, key=lambda o: (o[0].verdict.value, o[1], len(o[0].printed)))[0]
 
 
-def _compare_versions(printed: Printed, recorded: str) -> list[tuple[TitleMatch, float]]:
+def _compare_versions(printed: Printed, recorded: str, venue: str) -> list[tuple[TitleMatch, float]]:
     """A reference may fairly print a title as recorded, or leave out its subtitle or chapter number."""
     title = without_edition(_RETRACTED.sub("", plain(recorded)))
     versions = [canonical_words(title), canonical_words(_CHAPTER_NUMBER.sub("", title))]
@@ -58,7 +59,11 @@ def _compare_versions(printed: Printed, recorded: str) -> list[tuple[TitleMatch,
     if len(content(main)) >= 2 and main not in versions and (short := _compare_one(printed, main)):
         match, agreement = short
         subtitle = versions[0][len(main) :]
-        if match.verdict is Title.SAME and (match.subtitle_unknown or _prints_part_of(printed, match.span, subtitle)):
+        if match.verdict is Title.SAME and (
+            match.subtitle_unknown
+            or _prints_part_of(printed, match.span, subtitle)
+            or (len(content(subtitle)) >= 2 and _goes_on(printed, match.span, venue))
+        ):
             # Both have a subtitle, and they aren't the same.
             match = TitleMatch(Title.SIMILAR, _with_subtitle(printed, match), match.span, match.generic)
         full.append((match, agreement))
@@ -72,6 +77,18 @@ def _prints_part_of(printed: Printed, title: tuple[int, int] | None, subtitle: l
     following = printed.words[title[1] : title[1] + len(subtitle) + 3]
     wanted = set(content(subtitle))
     return len(wanted & set(following)) >= 0.4 * len(wanted)
+
+
+def _goes_on(printed: Printed, title: tuple[int, int] | None, venue: str) -> bool:
+    """Whether the printed title says more after these words, going by the usual layouts.
+
+    Official papers need this: many begin with "Communication from the Commission to the European Parliament".
+    """
+    guess = guess_span(printed)
+    if title is None or guess is None or not guess[0] <= title[0] < guess[1]:
+        return False
+    known = set(canonical_words(venue))
+    return sum(w not in known and not w.isdigit() for w in content(printed.words[title[1] : guess[1]])) >= 3
 
 
 def _with_subtitle(printed: Printed, match: TitleMatch) -> str:
@@ -249,7 +266,9 @@ def _same_word(a: str, b: str) -> bool:
         return True
     if sorted(a) == sorted(b):
         return True  # centre and center, form and from
-    return len(short) >= 5 and Levenshtein.distance(a, b) <= (1 if len(short) < 8 else 2)  # centre, center
+    if len(short) == 4:
+        return len(long) == 5 and Levenshtein.distance(a, b) == 1  # srum, serum
+    return Levenshtein.distance(a, b) <= (1 if len(short) < 8 else 2)  # centre, center
 
 
 def _language(words: list[str]) -> str | None:

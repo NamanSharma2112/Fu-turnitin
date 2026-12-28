@@ -6,8 +6,9 @@ import asyncio
 import gzip
 import json
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 from unittest import mock
@@ -80,6 +81,48 @@ def question(request: httpx.Request) -> str:
     return f"{request.method} {request.url.host}{request.url.path}?{urlencode(params)}"
 
 
+@dataclass(frozen=True)
+class Lookup:
+    """A request for many works at once. Its answer is kept work by work, because other works may share the next one."""
+
+    host: str
+    items: list[str]
+    place: tuple[str, ...]  # where the works stand in the answer
+    name: Callable[[dict[str, Any]], str]  # which of the items a work is
+
+    def split(self, body: Any) -> dict[str, Answer]:
+        for name in self.place:
+            body = (body or {}).get(name)
+        found = {self.name(work): work for work in body or []}
+        return {self.key(item): {"status": 200, "body": found.get(item)} for item in self.items}
+
+    def join(self, answers: dict[str, Answer]) -> Answer:
+        body: Any = [work for item in self.items if (work := answers[self.key(item)]["body"])]
+        for name in reversed(self.place):
+            body = {name: body}
+        return {"status": 200, "body": body}
+
+    def key(self, item: str) -> str:
+        return f"{self.host} {item}"
+
+
+def lookup(request: httpx.Request) -> Lookup | None:
+    host, params = request.url.host, request.url.params
+    wanted = params.get("filter", "")
+    if host == "api.openalex.org" and wanted.startswith("openalex_id:"):
+        items = wanted.removeprefix("openalex_id:").split("|")
+        return Lookup(host, items, ("results",), lambda work: str(work["id"]).rsplit("/", 1)[-1])
+    if host == "api.openalex.org" and wanted.startswith("doi:"):
+        items = wanted.removeprefix("doi:").split("|")
+        return Lookup(host, items, ("results",), lambda work: work["doi"].lower().removeprefix("https://doi.org/"))
+    if host == "api.crossref.org" and wanted.startswith("doi:"):
+        items = [part.removeprefix("doi:") for part in wanted.split(",")]
+        return Lookup(host, items, ("message", "items"), lambda work: str(work["DOI"]).lower())
+    if host == "api.datacite.org" and "ids" in params:
+        return Lookup(host, params["ids"].split(","), ("data",), lambda work: work["attributes"]["doi"].lower())
+    return None
+
+
 class Recorder(httpx.AsyncBaseTransport):
     """Passes everything on to the real services, and remembers their answers."""
 
@@ -96,7 +139,10 @@ class Recorder(httpx.AsyncBaseTransport):
         self.cost += float(response.headers.get("x-ratelimit-cost-usd") or 0)
         if response.status_code in (200, 400, 404, 410, 414, 422):
             body = trim(response.json(), _READ[host]) if response.is_success else None
-            self.answers[question(request)] = {"status": response.status_code, "body": body}
+            if many := lookup(request):
+                self.answers |= many.split(body)
+            else:
+                self.answers[question(request)] = {"status": response.status_code, "body": body}
         headers = [(k, v) for k, v in response.headers.multi_items() if k not in ("content-encoding", "content-length")]
         return httpx.Response(response.status_code, headers=headers, content=response.content, request=request)
 
@@ -115,13 +161,14 @@ class Replayer(httpx.AsyncBaseTransport):
         self._fill_gaps = fill_gaps
 
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
-        asked = question(request)
-        if asked not in self.answers:
-            if not self._fill_gaps:
-                raise NotRecorded(f"No answer is recorded for {asked[:300]}")
-            self.answers[asked] = {"status": 200, "body": _NOTHING[request.url.host]}
-            self.filled += 1
-        answer = self.answers[asked]
+        many = lookup(request)
+        for asked in map(many.key, many.items) if many else [question(request)]:
+            if asked not in self.answers:
+                if not self._fill_gaps:
+                    raise NotRecorded(f"No answer is recorded for {asked[:300]}")
+                self.answers[asked] = {"status": 200, "body": None if many else _NOTHING[request.url.host]}
+                self.filled += 1
+        answer = many.join(self.answers) if many else self.answers[question(request)]
         return httpx.Response(answer["status"], json=answer["body"], request=request)
 
 

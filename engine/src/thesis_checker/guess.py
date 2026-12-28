@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 
 from .models import Reference
-from .printed import content, join_broken_words
+from .printed import content, join_broken_words, separate_years
 from .text import fold, plain
 from .wordlists import PARTICLES
 
@@ -27,7 +27,7 @@ _PUBLISHER = (
     r"Ph\.?\s?D|(?:doctoral|master\S*)\s(?:thesis|dissertation)|Dissertation|Thesis|(?:Working|Discussion)\sPaper)"
 )
 _ENDS = re.compile(
-    r"(?<!\b[A-Z])[.?!][\"”’]?\s+(?=[^\W\d_a-z]|\d|[\[(])"  # a new sentence, but not after an initial
+    r"(?<!\b[A-Z])(?:\.|[?!],?)[\"”’]?\s+(?=[^\W\d_a-z]|\d|[\[(])"  # a new sentence, but not after an initial
     r"|(?<=[a-zß-ÿ])\.(?=[A-Z][a-z]+\s)"  # a full stop with its space missing
     r"|\s*[,.;]?\s+(?:[Ii]n|IN|[Ww]|[Dd]ans|[Ee]m|[Ee]n)\s*:\s|[.,]\s+[Ii]n\s+(?=[A-Z])"  # "in: Proceedings of ..."
     rf"|\s*[(\[](?=[^)\]]*(?:{_PUBLISHER}|Eds?\b|Hrsg|Unpublished|Report|Vol|No\.|\d{{4}}|\d\s?(?:st|nd|rd|th)\b|ed\.))"
@@ -47,7 +47,7 @@ _SMALL = {"of", "for", "the", "on", "in", "to", "at", "de", "des", "du", "für",
 def guess_title(reference: Reference) -> str:
     if reference.title:
         return reference.title
-    text = " ".join(_LINK.sub(" ", join_broken_words(plain(reference.raw))).split())
+    text = " ".join(separate_years(_LINK.sub(" ", join_broken_words(plain(reference.raw)))).split())
     if (quoted := _QUOTED.search(text)) and len(content(fold(_first(quoted)).split())) >= 2:
         return _first(quoted).strip(" ,.;")
     start = _after_names(text)
@@ -56,7 +56,8 @@ def guess_title(reference: Reference) -> str:
         title = text[start : end.start() if end else None].strip(" ,;:.")
         if _NOT_A_TITLE.match(title):  # a web page: "World Bank data (2017). Retrieved from ..."
             title = text[:start].split("(")[0].strip(" ,;:.")
-        if len(content(fold(title).split())) >= 2:
+        words = content(fold(title).split())
+        if len(words) >= 2 and not all(w.isdigit() for w in words):
             return title
     return _best_piece(text)
 
@@ -98,7 +99,10 @@ _PIECES = re.compile(
 
 
 def _best_piece(text: str) -> str:
-    """When the layout isn't clear: the piece with the most long words and the fewest initials and numbers."""
+    """When the layout isn't clear: the piece with the most long words and the fewest initials and numbers.
+
+    Nothing, if no piece has clearly more of the first than of the others. Then there probably is no title.
+    """
 
     def score(piece: str) -> float:
         words = re.findall(r"[^\W_]+", piece)
@@ -106,4 +110,5 @@ def _best_piece(text: str) -> str:
         initials = sum(len(w) <= 2 and w.isupper() for w in words)
         return long_words - 1.5 * initials - sum(w.isdigit() for w in words) - piece.count(",") - piece.count("&") / 2
 
-    return max((p.strip(" ,;:.") for p in _PIECES.split(text)), key=score, default="")
+    best = max((p.strip(" ,;:.") for p in _PIECES.split(text)), key=score, default="")
+    return best if score(best) > 1 else ""

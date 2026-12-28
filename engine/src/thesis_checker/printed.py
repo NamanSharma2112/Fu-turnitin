@@ -10,6 +10,7 @@ from .wordlists import SAME_WORD, STOPWORDS
 
 _ADDRESS = re.compile(r"(?:https?://|www\.)\S+|\bdoi\s*:?\s*10\.\S+|\b10\.\d{4,9}/\S+|\barxiv\s*:\s*\S+", re.I)
 _BROKEN_WORD = re.compile(r"(?<=[^\W\d_])[-‐]\s+(?=[a-zß-ÿ])(?!(?:and|or|und|oder|et|ou|y|o|e|to)\b)")
+_GLUED_YEAR = re.compile(r"(?<=[a-zß-ÿ]{3})(?=(?:19|20)\d\d\b)")
 _PAGE_RANGE = re.compile(r"(?<![\d(])(\d{1,6})\s*[-–—‒±]\s*(\d{1,6})(?![\d)])")
 _YEAR = re.compile(r"(?<![\d/.])(1[5-9]\d\d|20\d\d)(?=[a-z]?\b)(?!\d|/\d)")
 _EDITION = re.compile(
@@ -48,13 +49,18 @@ def join_broken_words(text: str) -> str:
     return _BROKEN_WORD.sub("", text)
 
 
+def separate_years(text: str) -> str:
+    """Puts back a lost space, as in "Experiments in strategic interaction2003"."""
+    return _GLUED_YEAR.sub(" ", text)
+
+
 class Printed:
     """Make it once per reference, then compare it with as many records as needed."""
 
     def __init__(self, reference: Reference) -> None:
         self.reference = reference
         whole = join_broken_words(plain(reference.raw))
-        self.text = _ADDRESS.sub(" ", whole)
+        self.text = separate_years(_ADDRESS.sub(" ", whole))
         self.tokens: list[Token] = tokens(self.text)
         self.words = [canonical(t.word) for t in self.tokens]
         self.is_early_version = bool(reference.arxiv or _EARLY_VERSION.search(whole))

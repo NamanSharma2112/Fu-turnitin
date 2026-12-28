@@ -67,6 +67,8 @@ async def test_recorded_answers_give_the_same_results_again(monkeypatch: pytest.
     assert [r.status for r in again] == [r.status for r in first]
     assert [r.status for r in again] == [Status.VERIFIED, Status.DIFFERS, Status.UNVERIFIED]
     assert len(services.requests) == asked
+    # The works looked up together can be looked up apart, so a small change to the engine needs no new recording.
+    assert [r.status for r in await play_back(SET[:1], Replayer(recorder.answers))] == [Status.VERIFIED]
 
 
 async def test_a_search_that_was_never_recorded_is_an_error_not_an_empty_answer() -> None:

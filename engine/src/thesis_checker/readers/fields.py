@@ -9,7 +9,10 @@ from urllib.parse import unquote
 from ..models import Person, Reference, RefType
 from ..text import plain, split_name
 
-_DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>{}|\\^`]+", re.I)
+# Wiley's older ones have angle brackets inside, as in "10.1002/(sici)1097-0258(1998)17:8<873::aid-sim779>3.0.co;2-i".
+_DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>{}|\\^`]+(?:<[^\s<>]{3,30}>\d\.\d\.[^\s\"<>{}|\\^`]+)?", re.I)
+# A DOI doesn't end like this. If one does, it was broken at the end of a line, as in "10.4194/1303-2712- v12_4_21".
+_BROKEN = re.compile(r"(?<=[-_/])\s+(?=[^\s\"<>{}|\\^`]*\d)")
 _ARCHIVES = (
     r"(?:astro-ph|cond-mat|gr-qc|hep-(?:ex|lat|ph|th)|math(?:-ph)?|nlin|nucl-(?:ex|th)|physics|quant-ph|cs|q-bio)"
 )
@@ -19,15 +22,20 @@ _ARXIV = re.compile(
     re.I,
 )
 _YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)(?!\d)")
+_PRINTED_TWICE = re.compile(r"^(10\.\d{4,9}/)(.+?)(?:https?:.*|\1.*)$", re.I)
 _CLOSERS = {")": "(", "]": "[", ">": "<"}
 
 
 def find_doi(text: str) -> str | None:
     """The first DOI in the text, in lower case, without the punctuation that follows it."""
-    match = _DOI.search(unquote(text))
+    text = unquote(text)
+    match = _DOI.search(text)
     if not match:
         return None
-    doi = match.group()
+    if broken := _BROKEN.match(text, match.end()):
+        match = _DOI.search(text[: broken.start()] + text[broken.end() :], match.start())
+        assert match
+    doi = _PRINTED_TWICE.sub(r"\1\2", match.group())
     while doi:
         last = doi[-1]
         # A closing bracket belongs to the DOI only if it was opened inside it.

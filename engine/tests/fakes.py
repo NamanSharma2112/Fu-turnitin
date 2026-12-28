@@ -28,7 +28,12 @@ class Work:
     pages: str | None = None
     type: str = "article"
     retracted: bool = False
+    hidden: bool = False  # OpenAlex only gives these when asked for all it has
     held_by: tuple[str, ...] = (OPENALEX, CROSSREF)
+
+    @property
+    def id(self) -> str:
+        return f"W{abs(hash((self.title, self.year))) % 10**9}"
 
     @property
     def words(self) -> set[str]:
@@ -44,7 +49,9 @@ class Work:
 class FakeServices:
     works: list[Work] = field(default_factory=list)
     registered: set[str] = field(default_factory=set)  # DOIs that exist, though no database has them
-    broken: dict[str, Callable[[], httpx.Response]] = field(default_factory=dict)  # host to its only answer
+    broken: dict[str, Callable[[], httpx.Response]] = field(
+        default_factory=dict
+    )  # a host, or an address, to its answer
     requests: list[httpx.Request] = field(default_factory=list)
 
     @property
@@ -62,8 +69,9 @@ class FakeServices:
     def _answer(self, request: httpx.Request) -> httpx.Response:
         self.requests.append(request)
         host = request.url.host
-        if host in self.broken:
-            return self.broken[host]()
+        for address in (host, host + request.url.path):
+            if address in self.broken:
+                return self.broken[address]()
         held = [w for w in self.works if host in w.held_by]
         if host == OPENALEX:
             return self._openalex(request, held)
@@ -82,7 +90,12 @@ class FakeServices:
             assert request.headers["Authorization"].startswith("Bearer ")
             texts = json.loads(request.content)["references"]
             return httpx.Response(200, json={"results": [_checked(text, held) for text in texts]})
+        if request.url.path == "/autocomplete/works":
+            return self._suggestions(request, held)
+        if request.url.params.get("corpus") != "all":
+            held = [w for w in held if not w.hidden]
         tests: dict[str, Callable[[Work, str], bool]] = {
+            "openalex_id": lambda w, value: w.id == value,
             "doi": lambda w, value: w.doi == value,
             "title.search": lambda w, value: set(value.split()) <= w.words,
             "publication_year": lambda w, value: str(w.year) == value,
@@ -95,6 +108,15 @@ class FakeServices:
             name, _, options = part.partition(":")
             found = [w for w in found if any(tests[name](w, option) for option in options.split("|"))]
         return httpx.Response(200, json={"results": [_as_openalex(w) for w in found]})
+
+    def _suggestions(self, request: httpx.Request, held: list[Work]) -> httpx.Response:
+        """Works with this phrase in their title, the newest first, and never more than ten."""
+        phrase = f" {fold(request.url.params['q'])}"
+        years = request.url.params.get("filter", "").removeprefix("publication_year:").split("|")
+        found = [w for w in held if phrase in f" {fold(w.title)}" and (years == [""] or str(w.year) in years)]
+        found.sort(key=lambda w: -w.year)
+        results = [{"id": f"https://openalex.org/{w.id}", "display_name": w.title} for w in found[:10]]
+        return httpx.Response(200, json={"meta": {"count": len(found)}, "results": results})
 
     def _crossref(self, request: httpx.Request, held: list[Work]) -> httpx.Response:
         params = request.url.params
@@ -128,7 +150,7 @@ def _nearest(text: str, works: Iterable[Work]) -> list[Work]:
 def _as_openalex(work: Work) -> dict[str, object]:
     first, _, last = (work.pages or "").partition("-")
     return {
-        "id": f"https://openalex.org/W{abs(hash(work.title)) % 10**9}",
+        "id": f"https://openalex.org/{work.id}",
         "doi": f"https://doi.org/{work.doi}" if work.doi else None,
         "title": work.title,
         "publication_year": work.year,

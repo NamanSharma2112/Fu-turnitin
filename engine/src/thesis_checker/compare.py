@@ -123,7 +123,12 @@ def _is_same_work(v: Verdict, printed: Printed) -> bool:
         return pinned or (names is Names.SAME and v.dated and v.same_venue)
     if v.same_doi and names is Names.SAME:
         return v.year is not Year.DIFFERENT or printed.is_early_version
-    return v.same_pages and v.dated
+    if not (v.same_pages and v.dated):
+        return False
+    if _prints_other_title(printed, v) and not in_another_language(guess_title(printed.reference), v.record.title):
+        # Volume and page numbers often coincide, so a paper with another title has to be in the same journal.
+        return v.same_venue
+    return v.same_venue or names is Names.SAME
 
 
 def _describe(v: Verdict, printed: Printed) -> None:
@@ -137,7 +142,7 @@ def _describe(v: Verdict, printed: Printed) -> None:
         shown = v.title.printed if v.title.verdict is Title.SIMILAR else guess_title(printed.reference)
         if in_another_language(shown or printed.text, record.title):
             v.notes.append(f"The database has this title in another language: “{record.title}”.")
-        elif v.title.verdict is Title.SIMILAR or printed.reference.title or _prints_other_title(printed, v):
+        elif v.title.verdict is Title.SIMILAR or _prints_other_title(printed, v):
             differs("title", shown, record.title)
         else:
             v.notes.append(f"No title is printed. This is “{record.title}”.")
@@ -180,9 +185,13 @@ def _may_be_another_version(v: Verdict, printed: Printed) -> bool:
 
 def _prints_other_title(printed: Printed, v: Verdict) -> bool:
     """Some styles leave the title out. If enough words are neither names nor the journal, there was a title."""
+    if printed.reference.title:
+        return True
     venue = fold(v.record.venue or "").split()
     known = v.names.printed | {w for a in v.record.authors for w in fold(str(a)).split()}
-    left = {t.word for t in printed.tokens if len(t.word) >= 4 and not t.word.isdigit()} - known - STOPWORDS
+    words = [t for t in printed.tokens if len(t.word) >= 4 and not t.word.isdigit()]
+    # Short words with a full stop are mostly abbreviations, as in "Prep. Pap. Am. Chem. Soc."
+    left = {t.word for t in words if len(t.word) > 5 or printed.text[t.end : t.end + 1] != "."} - known - STOPWORDS
     return sum(not any(name.startswith(word) for name in venue) for word in left) >= 3
 
 

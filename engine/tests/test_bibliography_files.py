@@ -27,8 +27,16 @@ class TestIdentifiers:
             ("doi:10.1016/S0140-6736(97)11096-0.", "10.1016/s0140-6736(97)11096-0"),
             ("https://doi.org/10.1002%2Fabc.123", "10.1002/abc.123"),
             ("Pages 10.1 to 10.9", None),
+            # an older kind, with angle brackets inside
+            ("10.1002/(SICI)1097-0258(1998)17:8<873::AID-SIM779>3.0.CO;2-I.", "10.1002/(sici)1097-0258(1998)17:8<873::aid-sim779>3.0.co;2-i"),
+            ("https://doi.org/10.1002/(SICI)1097-0258(1998)17:8%3C873::AID-SIM779%3E3.0.CO;2-I", "10.1002/(sici)1097-0258(1998)17:8<873::aid-sim779>3.0.co;2-i"),
+            ("<https://doi.org/10.1000/abc>", "10.1000/abc"),
+            # broken at the end of a line, and printed twice with nothing in between
+            ("doi:10.4194/1303-2712- v12_4_21", "10.4194/1303-2712-v12_4_21"),
+            ("https://doi.org/10.1000/abc.12https://doi.org/10.1000/abc.12", "10.1000/abc.12"),
+            ("https://doi.org/10.1000/abc.1210.1000/abc.12", "10.1000/abc.12"),
         ],
-    )
+    )  # fmt: skip
     def test_doi(self, text: str, doi: str | None) -> None:
         assert find_doi(text) == doi
 

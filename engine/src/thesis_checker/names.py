@@ -10,7 +10,7 @@ from collections.abc import Iterable
 from dataclasses import dataclass, field
 from enum import Enum
 
-from .models import Person, Record
+from .models import Person, Record, RefType
 from .printed import Printed
 from .text import family_keys, fold, same_name
 from .titles import guess_span
@@ -83,8 +83,10 @@ def match_names(printed: Printed, record: Record, title: tuple[int, int] | None)
         return NamesMatch(Names.UNKNOWN if is_organisation else Names.DIFFERENT, strangers, printed=words)
     left_out = max(0, len(authors) - len(groups)) if printed.reference.authors else 0
     people = [a for a in authors if not _ORGANISATION.search(str(a))]
-    # Some records keep only one of the authors. Finding that one is enough; the others are mentioned in a note.
-    if not strangers or len(people) == 1:
+    # Some records keep only one of the authors, and those of books and reports often leave a few out. If all that are
+    # recorded are printed, the others are only mentioned in a note.
+    complete = bool(record.doi) and record.type in (RefType.ARTICLE, RefType.CONFERENCE)
+    if not strangers or len(people) == 1 or (matched >= len(authors) and not complete):
         return NamesMatch(Names.SAME, strangers, left_out, words)
     return NamesMatch(Names.PARTLY, strangers, left_out, words)
 
@@ -106,14 +108,14 @@ def _owner(group: _Group, authors: list[Person], theirs: list[set[str]], *, alon
 
 
 def _is_given_name(group: _Group, at: int, owners: list[int | None], authors: list[Person]) -> bool:
-    """In "Lowery, David", the word David belongs to the author before it."""
-    if len(group.words) > 2 or group.initials:
+    """In "Lowery, David", the word David belongs to the author before it. In "John R, Wright", John to the next."""
+    if len(group.words) > 2:
         return False
     for neighbour in (at - 1, at + 1):
         if 0 <= neighbour < len(owners) and (owner := owners[neighbour]) is not None:
-            given = fold(authors[owner].given).split()
-            first = given[0] if given else ""
-            if same_name(first, group.words[0]) or (len(first) <= 1 and group.words[0].startswith(first)):
+            given = fold(authors[owner].given).split() or [""]
+            same_initials = group.words[0].startswith(given[0]) and set(group.initials) <= {w[:1] for w in given}
+            if same_name(given[0], group.words[0]) or (len(given[0]) <= 1 and same_initials):
                 return True
     return False
 

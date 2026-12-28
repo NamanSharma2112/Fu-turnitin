@@ -116,6 +116,16 @@ def test_a_lookalike_is_not_the_same_work(raw: str) -> None:
     assert not check(raw, RESNET).same_work
 
 
+def test_sharing_a_page_number_and_a_surname_is_only_chance() -> None:
+    paper = record("Growth of wheat seedlings under drought", "Alvarez, Marta", "Sueldo, Rita", year=1996,
+                   venue="Cereal Research Communications", volume="24", first_page="101", last_page="107")  # fmt: skip
+    other = record("A survey of harbour cranes", "Alvarez, Julio", "Okafor, Bola", year=1996,
+                   venue="Port Engineering", volume="24", first_page="101", last_page="119")  # fmt: skip
+    raw = "Alvarez MI, Sueldo RJ. 1996. Growth of wheat seedlings under drought. Cereal Res Commun 24:101-107."
+    assert check(raw, paper).agrees
+    assert not check(raw, other).same_work
+
+
 def test_nothing_is_verified_when_the_record_has_no_authors() -> None:
     nameless = record(
         "Prospect Theory: An Analysis of Decision under Risk",
@@ -250,8 +260,65 @@ class TestNames:
         assert verdict.agrees
         assert any("Moen" in note for note in verdict.notes)
 
+    def test_books_are_often_recorded_without_all_their_authors(self) -> None:
+        raw = "Dahl, K., Moen, T., & Lie, S. (1999). Mapping the harbour quarter of Bergen. Town Studies 7, 12-40."
+        book = record("Mapping the Harbour Quarter of Bergen", "Dahl, Kari", "Moen, Tor", year=1999, type=RefType.BOOK)
+        assert check(raw, book).agrees
+        assert any("Lie" in note for note in check(raw, book).notes)
+        # A publisher's own record of an article is complete, so there a further name is an error.
+        article = book.model_copy(update={"type": RefType.ARTICLE, "doi": "10.1000/harbour", "venue": "Town Studies"})
+        assert wrong(check(raw, article)) == ["authors"]
+
+    @pytest.mark.parametrize("raw", [
+        "Dahl, Kari and Tor R, Moen. 1999. Mapping the harbour quarter of Bergen. Town Studies 7, 12-40.",
+        "Dahl, Kari y Moen, Tor R. (1999): Mapping the harbour quarter of Bergen. Town Studies 7, 12-40.",
+    ])  # fmt: skip
+    def test_a_first_name_with_an_initial_is_not_another_author(self, raw: str) -> None:
+        paper = record("Mapping the Harbour Quarter of Bergen", "Dahl, Kari", "Moen, Tor R.", year=1999,
+                       venue="Town Studies", volume="7", first_page="12", doi="10.1000/h", type=RefType.ARTICLE)  # fmt: skip
+        assert check(raw, paper).agrees
+
+    def test_a_surname_is_not_mistaken_for_a_first_name(self) -> None:
+        paper = record("Mapping the Harbour Quarter of Bergen", "Dahl, T. Kari", "Lie, Siv", "Moen, Tor", year=1999,
+                       venue="Town Studies", volume="7", first_page="12", doi="10.1000/h", type=RefType.ARTICLE)  # fmt: skip
+        raw = "Dahl TK, Takahashi N, Moen T (1999) Mapping the harbour quarter of Bergen. Town Studies 7:12-40."
+        assert wrong(check(raw, paper)) == ["authors"]
+
+    def test_the_journal_is_not_an_author(self) -> None:
+        paper = record("Folding of short strands", "Dahl, Kari", "Moen, Tor", year=2003, venue="ChemBioChem",
+                       volume="4", first_page="936", doi="10.1000/f", type=RefType.ARTICLE)  # fmt: skip
+        assert check("K. Dahl, T. Moen, Chembiochem 2003, 4, 936-962.", paper).agrees
+
+    def test_arabic_names_are_spelt_with_and_without_their_article(self) -> None:
+        paper = record("Backfat and the fertility of ewes", "Aboelmaaty, Amal", "Dahl, Kari", year=2012,
+                       venue="Small Ruminant Research", volume="105", first_page="148", type=RefType.ARTICLE)  # fmt: skip
+        raw = (
+            "El-Maaty, A. and Dahl, K. 2012. Backfat and the fertility of ewes. Small Ruminant Research, 105: 148-153."
+        )
+        assert check(raw, paper).agrees
+
 
 class TestTitles:
+    def test_two_official_papers_can_begin_alike(self) -> None:
+        paper = record("Communication from the Commission to the Parliament and the Council. Harbours and their neighbours",
+                       "European Commission", year=2012)  # fmt: skip
+        raw = (
+            "European Commission, 2013. Communication from the Commission to the Parliament, the Council, the Social "
+            "Committee and the Committee of the Regions: Small firms action plan. Brussels."
+        )
+        assert not check(raw, paper).same_work
+        raw = (
+            "European Commission, 2012. Communication from the Commission to the Parliament and the Council. Brussels."
+        )
+        assert check(raw, paper).same_work
+
+    def test_a_missing_subtitle_is_fine(self) -> None:
+        paper = record("Which vines can resist? Reflections from the Panorama project", "Dahl, Kari", "Moen, Tor", year=2015,
+                       venue="HAL")  # fmt: skip
+        assert check(
+            "Dahl K., et Moen T., Which vines can resist ?, Wine Makers' Review, 2015 (in French)", paper
+        ).agrees
+
     def test_a_translated_title_is_not_an_error(self) -> None:
         translated = record(
             "Effects of light on the growth of young oak trees",
@@ -305,3 +372,21 @@ class TestTitles:
         verdict = check("Kahneman, D., Tversky, A., Econometrica 47 (1979) 263.", PROSPECT)
         assert verdict.agrees
         assert any("No title is printed" in note for note in verdict.notes)
+
+    def test_an_abbreviated_journal_is_not_the_title(self) -> None:
+        paper = record("Liquefaction of coal by hydrogenation", "Dahl, Kari", year=2006, volume="51", first_page="741",
+                       venue="Preprints of Papers of the Fuel Chemistry Division")  # fmt: skip
+        verdict = check("Dahl K. 2006. Prep. Pap. Am. Chem. Soc. Div. Fuel Chem. 51, 741", paper)
+        assert verdict.agrees
+        # But two words changed in a short title are still noticed.
+        raw = "Dahl K. 2006. Liquefaction of glass by reduction. Prep. Pap. Am. Chem. Soc. Div. Fuel Chem. 51, 741"
+        assert wrong(check(raw, paper)) == ["title"]
+
+    @pytest.mark.parametrize("raw", [
+        "Lee A (2000) Asymptomatic carriage and srum levels of antibody. Clinical Letters 342:390-397",  # a slip
+        "Lee, A., Asymptomatic carriage and serum levels of antibody2000: Clinical Letters.",  # a space is missing
+    ])  # fmt: skip
+    def test_slips_of_the_keyboard_are_no_difference(self, raw: str) -> None:
+        paper = record("Asymptomatic carriage and serum levels of antibody", "Lee, Ann", year=2000,
+                       venue="Clinical Letters", volume="342", first_page="390", type=RefType.ARTICLE)  # fmt: skip
+        assert check(raw, paper).agrees

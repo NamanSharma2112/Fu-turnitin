@@ -3,9 +3,10 @@
 The steps go from quick to slow, and a reference drops out as soon as a record agrees with it:
 
 1. by DOI, many at a time
-2. by year, volume and first page, which finds the very version that is cited and doesn't mind a misspelt title
-3. by title, several at a time, and then by half a title
-4. for whatever is left, one search each in Crossref and DataCite
+2. by the first words of the title, which costs nothing
+3. by year, volume and first page, which finds the very version that is cited and doesn't mind a misspelt title
+4. by other parts of the title, and by a search for all its words, which costs more than the rest together
+5. for whatever is left, one search each in Crossref and DataCite
 
 OpenAlex holds nearly everything the other two do and answers quickly, so it goes first. Crossref takes several
 seconds for a single search. It confirms differences in one quick lookup, and gets the leftovers for a limited time.
@@ -31,12 +32,13 @@ from .place import find_places
 from .printed import canonical_words, content
 from .services import Crossref, DataCite, DoiRegistry, OpenAlex, ServiceDown
 from .services.base import USER_AGENT, OnSend, batches
-from .text import family_keys, plain, tokens
+from .text import family_keys, fold, plain, tokens
 from .titles import Title, main_title
 
 Progress = Callable[[int, int], None]
 TITLES_PER_SEARCH = 8
-LAST_SEARCHES = 150.0  # seconds; searching one by one finds few more, so it mustn't keep everybody waiting
+PHRASE = 8  # words; with more, a misprint among them gets likelier
+LAST_SEARCHES = 90.0  # seconds; searching one by one finds few more, so it mustn't keep everybody waiting
 _GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "kappa", "lambda", "sigma", "omega", "mu", "phi"}
 
 
@@ -51,8 +53,8 @@ class _Case:
     """One reference on its way through the check."""
 
     printed: Printed
+    phrases: list[str]  # parts of the title as printed, the best one first
     title: list[str]  # the words to search for
-    fragments: list[list[str]]  # parts of the title, for when a word in it is misspelt
     verdicts: list[Verdict] = field(default_factory=list)
     searched: list[str] = field(default_factory=list)  # services that answered
     silent: dict[str, str] = field(default_factory=dict)  # services that didn't, and why
@@ -129,7 +131,7 @@ class _Check:
         self.datacite = DataCite(client, on_send)
         self.openalex = OpenAlex(client, settings.openalex_key, on_send)
         self.registry = DoiRegistry(client, on_send)
-        self.cases = [_Case(Printed(r), search_words(r), title_fragments(r)) for r in references]
+        self.cases = [_Case(Printed(r), title_phrases(r), search_words(r)) for r in references]
         self._on_progress = on_progress
 
     @property
@@ -154,11 +156,13 @@ class _Check:
         if self.openalex.has_key:
             await self._check_lists(self.open)
             self._report()
+        await self._look_up_phrases(self.open, lambda case: case.phrases[:1])
+        self._report()
         await self._look_up_places(self.open)
         self._report()
-        await self._search_titles(self.open, lambda case: [case.title] if case.title else [])
+        await self._look_up_phrases(self.open, lambda case: case.phrases[1:])
         self._report()
-        await self._search_titles([c for c in self.open if not c.found], lambda case: case.fragments)
+        await self._search_titles(self.open)
         self._report()
 
     def _report(self, unfinished: int | None = None) -> None:
@@ -196,6 +200,24 @@ class _Check:
         for case in cases:
             case.weigh((found or {}).get(case.reference.id, []))
 
+    async def _look_up_phrases(self, cases: list[_Case], phrases: Callable[[_Case], list[str]]) -> None:
+        async def suggest(phrase: str, years: list[int]) -> list[str]:
+            ids, more = await self.openalex.suggest(phrase)
+            return ids + ((await self.openalex.suggest(phrase, years))[0] if more and years else [])
+
+        async def look_up(case: _Case) -> set[str]:
+            years = case.printed.years(None)
+            try:
+                return {i for ids in await asyncio.gather(*(suggest(p, years) for p in phrases(case))) for i in ids}
+            except ServiceDown:
+                return set()  # the search for all the words comes later
+
+        suggested = await asyncio.gather(*(look_up(case) for case in cases))
+        wanted = sorted(set().union(*suggested))
+        records = await _ask(cases, self.openalex.name, self.openalex.by_id(wanted)) or {}
+        for case, ids in zip(cases, suggested, strict=True):
+            case.weigh(records[i] for i in sorted(ids) if i in records)
+
     async def _look_up_places(self, cases: list[_Case]) -> None:
         async def look_up(case: _Case) -> None:
             years = case.printed.years(None)
@@ -206,20 +228,17 @@ class _Check:
 
         await asyncio.gather(*(look_up(case) for case in cases))
 
-    async def _search_titles(self, cases: list[_Case], titles: Callable[[_Case], list[list[str]]]) -> None:
-        # Short titles match thousands of works, so they share a call with other short ones and not with long ones.
-        searches = [(case, words) for case in cases for words in titles(case)]
-        searches.sort(key=lambda search: len(content(search[1])))
-
-        async def search(batch: Sequence[tuple[_Case, list[str]]]) -> None:
-            asked = self.openalex.search([words for _, words in batch])
-            records = await _ask([case for case, _ in batch], self.openalex.name, asked)
+    async def _search_titles(self, cases: list[_Case]) -> None:
+        async def search(batch: Sequence[_Case]) -> None:
+            records = await _ask(batch, self.openalex.name, self.openalex.search([case.title for case in batch]))
             found = [(record, set(canonical_words(record.title))) for record in records or []]
-            for case, words in batch:
-                wanted = set(words)
+            for case in batch:
+                wanted = set(canonical_words(" ".join(case.title)))
                 case.weigh(record for record, theirs in found if len(wanted & theirs) >= 0.6 * len(wanted))
 
-        await asyncio.gather(*(search(batch) for batch in batches(searches, TITLES_PER_SEARCH)))
+        # Short titles match thousands of works, so they share a call with other short ones and not with long ones.
+        cases = sorted((case for case in cases if case.title), key=lambda case: len(content(case.title)))
+        await asyncio.gather(*(search(batch) for batch in batches(cases, TITLES_PER_SEARCH)))
 
     async def _ask_crossref_about_matches(self, cases: list[_Case]) -> None:
         """Before reporting a difference, see what the publisher's own record says. All in one quick lookup."""
@@ -279,28 +298,41 @@ async def _ask[T](cases: Iterable[_Case], service: str, question: Awaitable[T]) 
     return answer
 
 
+def title_phrases(reference: Reference) -> list[str]:
+    """The first words of the likeliest title, then fewer of them, then its second half.
+
+    A misprint, or something that isn't part of the title, can only spoil some of these.
+    """
+    title = _distinctive(plain(guess_title(reference)))
+    words = tokens(title)
+    parts = [words[:PHRASE], words[: max(min(len(words), PHRASE) // 2, 3)], words[len(words) // 2 :][:PHRASE]]
+    phrases = [
+        title[part[0].start : part[-1].end]
+        for part, least in zip(parts, (1, 2, 2), strict=True)
+        if len(content([t.word for t in part])) >= least
+    ]
+    return list(dict.fromkeys(phrases))
+
+
 def search_words(reference: Reference) -> list[str]:
-    """The words of the likeliest title. Its main part alone is enough if that's distinctive."""
-    title = guess_title(reference)
-    main = _searchable(main_title(title))
-    words = main if len(content(main)) >= 3 else _searchable(title)
+    """The words of the likeliest title."""
+    words = _searchable(_distinctive(guess_title(reference)))
     return words if content(words) else []
 
 
-def title_fragments(reference: Reference) -> list[list[str]]:
-    """The two halves of the title. A misspelt or missing word can only spoil one of them."""
-    words = content(_searchable(guess_title(reference), limit=20))[:12]
-    if len(words) < 4:
-        return []
-    middle = (len(words) + 1) // 2
-    return [words[: max(middle, 3)], words[min(middle, len(words) - 3) :]]
+def _distinctive(title: str) -> str:
+    """The title without its subtitle, if what's left is telling enough."""
+    main = main_title(title)
+    return main if len(content(fold(main).split())) >= 3 else title
 
 
-def _searchable(title: str, limit: int = 12) -> list[str]:
+def _searchable(title: str) -> list[str]:
     """Leaves out numbers, symbols and Greek letters, because databases write them in too many ways."""
-    title = re.sub("['’ʼ]", " ", plain(title))
-    found = [t for t in tokens(title) if not re.search(r"\d|[Ͱ-Ͽ]", title[t.start : t.end])]
-    return [t.word for t in found if len(t.word) > 1 and t.word not in _GREEK][:limit]
+    title = plain(title)
+    found = [(t.word, title[t.start : t.end]) for t in tokens(title)]
+    telling = [(w, shown) for w, shown in found if len(w) > 1 and w not in _GREEK and not re.search(r"\d|[Ͱ-Ͽ]", shown)]
+    # OpenAlex treats "d'enseignement" as one word, and doesn't find it without the apostrophe.
+    return ["'".join(fold(s) for s in re.split("['’ʼ]", shown)) for _, shown in telling][:12]
 
 
 def _search_text(reference: Reference) -> str:

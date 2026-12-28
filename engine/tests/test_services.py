@@ -218,6 +218,17 @@ class TestOpenAlex:
         assert {r.title for r in found} == {PROSPECT.title, other.title}
         assert len(services.requests) == 1
 
+    async def test_suggests_works_that_have_a_phrase_in_their_title(self) -> None:
+        services = FakeServices([PROSPECT])
+        async with httpx.AsyncClient(transport=services.transport) as http:
+            openalex = OpenAlex(http)
+            assert await openalex.suggest("decision under risk") == ([PROSPECT.id], False)
+            assert await openalex.suggest("decision under risk", [2001]) == ([], False)
+            assert await openalex.suggest("decision under risk", [1980]) == ([PROSPECT.id], False)  # a year apart
+            assert {i: r.title for i, r in (await openalex.by_id([PROSPECT.id])).items()} == {
+                PROSPECT.id: PROSPECT.title
+            }
+
     async def test_the_key_goes_in_a_header_and_only_if_there_is_one(self) -> None:
         services = FakeServices([PROSPECT])
         async with httpx.AsyncClient(transport=services.transport) as http:

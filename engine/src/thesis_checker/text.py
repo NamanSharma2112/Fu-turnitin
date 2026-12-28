@@ -22,6 +22,7 @@ _LETTERS = str.maketrans(
      "α": "alpha", "β": "beta", "γ": "gamma", "δ": "delta", "ε": "epsilon", "κ": "kappa", "λ": "lambda", "μ": "mu",
      "φ": "phi", "ϕ": "phi", "σ": "sigma", "τ": "tau", "ω": "omega", "ﬁ": "fi", "ﬂ": "fl", "\u00ad": "", "\u200b": ""}
 )  # fmt: skip
+_ARABIC_PREFIX = re.compile(r"(?:ab(?:d|o|u|ou)(?:el|al|ul)|el|al)(?=\w{5})")
 _UMLAUTS = str.maketrans({"ä": "ae", "ö": "oe", "ü": "ue", "Ä": "Ae", "Ö": "Oe", "Ü": "Ue", "å": "aa", "ø": "oe"})
 
 
@@ -68,6 +69,7 @@ def family_keys(person: Person) -> set[str]:
         keys.update(w for w in solid if len(w) > 1)
         if len(words) > 1:
             keys.add("".join(words))
+    keys |= {_ARABIC_PREFIX.sub("", key, count=1) for key in keys}  # Aboelmaaty, El-Maaty
     # "Álvaro Marchesi Ullastres" is cited as Marchesi, and a database doesn't say which part is the family name.
     keys |= {fold(w) for w in person.given.split()[1:] if len(w) >= 4 and w.isalpha()}
     # Databases often store East Asian names with the family name first, as in "KIM Dae-wook".

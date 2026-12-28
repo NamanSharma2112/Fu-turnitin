@@ -17,6 +17,7 @@ _TYPES = {
     "book-chapter": RefType.CHAPTER, "reference-entry": RefType.CHAPTER, "conference-paper": RefType.CONFERENCE,
     "dissertation": RefType.THESIS, "report": RefType.REPORT, "preprint": RefType.PREPRINT, "dataset": RefType.DATASET,
 }  # fmt: skip
+_MOST_SUGGESTED = 10  # works in one answer
 _NOT_WORKS = {"book-review", "peer-review", "paratext", "erratum", "retraction", "supplementary-materials", "grant"}
 
 
@@ -27,35 +28,56 @@ class OpenAlex:
         self.has_key = bool(key)
         self._headers = {"Authorization": f"Bearer {key}"} if key else {}
         self.caller = Caller(self.name, client, per_second=8, at_once=5, timeout=20, on_send=on_send)
+        self._suggestions = Caller(self.name, client, per_second=10, at_once=5, timeout=10, on_send=on_send)
         self._lists = Caller(self.name, client, per_second=1, at_once=1, timeout=100, on_send=on_send)
 
     async def by_doi(self, dois: list[str]) -> dict[str, Record]:
         found: dict[str, Record] = {}
         for batch in batches([d for d in dois if "," not in d and "|" not in d], 50):
-            params = {"filter": f"doi:{'|'.join(batch)}", "per_page": len(batch), "select": _SELECT}
-            found |= {r.doi: r for r in await self._works(params, "DOI lookup", batch) if r.doi}
+            params = {"filter": f"doi:{'|'.join(batch)}", "per_page": len(batch)}
+            found |= {r.doi: r for _, r in await self._works(params, "DOI lookup", batch) if r.doi}
+        return found
+
+    async def suggest(self, phrase: str, years: list[int] | None = None) -> tuple[list[str], bool]:
+        """Up to ten works with this phrase in their title, by ID, and whether there are more. Costs nothing."""
+        params = {"q": phrase} | ({"filter": f"publication_year:{_around(years)}"} if years else {})
+        response = await self._suggestions.request(
+            "GET",
+            "https://api.openalex.org/autocomplete/works",
+            purpose="Title lookup",
+            content=[phrase + (f" ({', '.join(map(str, years))})" if years else "")],
+            params=params,
+            headers=self._headers,
+        )
+        works = response.json().get("results") or [] if response else []
+        return [_id(work["id"]) for work in works if work.get("id")], len(works) >= _MOST_SUGGESTED
+
+    async def by_id(self, ids: list[str]) -> dict[str, Record]:
+        found: dict[str, Record] = {}
+        for batch in batches(ids, 100):
+            params = {"filter": f"openalex_id:{'|'.join(batch)}", "per_page": len(batch)}
+            found |= dict(await self._works(params, "Record lookup", [", ".join(batch)]))
         return found
 
     async def search(self, titles: list[list[str]]) -> list[Record]:
         """Works whose title has all the words of any one of these titles. Many titles cost no more than one."""
         shown = [" ".join(words) for words in titles]
-        params = {"filter": f"title.search:{'|'.join(shown)}", "per_page": 100, "select": _SELECT}
-        return await self._works(params, "Title search", shown)
+        params = {"filter": f"title.search:{'|'.join(shown)}", "per_page": 100}
+        return [record for _, record in await self._works(params, "Title search", shown)]
 
     async def by_place(self, years: list[int], place: Place) -> list[Record]:
         """Works from about that time with the same volume and first page, or the same first and last page."""
-        near = sorted({near for year in years for near in (year - 1, year, year + 1)})
         filters = {
-            "publication_year": "|".join(map(str, near)),
+            "publication_year": _around(years),
             "biblio.volume": place.volume,
             "biblio.first_page": place.first_page,
             "biblio.last_page": place.last_page,
         }
-        params = {"filter": ",".join(f"{k}:{v}" for k, v in filters.items() if v), "per_page": 100, "select": _SELECT}
+        params = {"filter": ",".join(f"{k}:{v}" for k, v in filters.items() if v), "per_page": 100}
         volume = f"volume {place.volume}, " if place.volume else ""
         pages = place.first_page + (f"-{place.last_page}" if place.last_page else "")
         shown = f"{', '.join(map(str, years))}, {volume}page {pages}"
-        return await self._works(params, "Volume and page lookup", [shown])
+        return [record for _, record in await self._works(params, "Volume and page lookup", [shown])]
 
     async def check(self, references: list[Reference]) -> dict[str, list[Record]]:
         """The best match for each reference. Works listed only under a printed DOI are looked up separately."""
@@ -77,17 +99,27 @@ class OpenAlex:
                     found[reference.id] = [record] if record else []
         return found
 
-    async def _works(self, params: dict[str, Any], purpose: str, content: Any) -> list[Record]:
+    async def _works(self, params: dict[str, Any], purpose: str, content: Any) -> list[tuple[str, Record]]:
+        """Works with their IDs. Without `corpus` OpenAlex leaves out most repositories and many older books."""
         response = await self.caller.request(
             "GET",
             "https://api.openalex.org/works",
             purpose=purpose,
             content=content,
-            params=params,
+            params=params | {"corpus": "all", "select": _SELECT},
             headers=self._headers,
         )
         works = response.json().get("results") or [] if response else []
-        return [record for work in works if (record := to_record(work))]
+        return [(_id(work.get("id")), record) for work in works if (record := to_record(work))]
+
+
+def _around(years: list[int]) -> str:
+    """The years and their neighbours, because online and print dates are often one apart."""
+    return "|".join(map(str, sorted({near for year in years for near in (year - 1, year, year + 1)})))
+
+
+def _id(address: str | None) -> str:
+    return (address or "").rsplit("/", 1)[-1]
 
 
 def _doi(value: str | None) -> str | None:

@@ -71,6 +71,35 @@ class TestResults:
         (result,) = await check(FakeServices(WORKS), text)
         assert result.match is not None and result.match.doi == PROSPECT.doi
 
+    async def test_a_misprint_in_the_first_words_is_no_obstacle(self) -> None:
+        thesis = Work("Trade routes of the southern Sahara before the first world war", [("Bola", "Okafor")], 2015)
+        text = "Okafor, B. (2015). Trade ruotes of the southern Sahara before the first world war. PhD thesis."
+        (result,) = await check(FakeServices([thesis]), text)
+        assert result.status is Status.VERIFIED
+
+    async def test_works_that_openalex_hides_by_default_are_found_too(self) -> None:
+        thesis = Work(
+            "Trade routes of the southern Sahara", [("Bola", "Okafor")], 2015, hidden=True, held_by=(OPENALEX,)
+        )
+        text = "Okafor, B. (2015). Trade routes of the southern Sahara. PhD thesis."
+        (result,) = await check(FakeServices([thesis]), text)
+        assert result.status is Status.VERIFIED
+
+    async def test_a_title_that_many_works_share(self) -> None:
+        """Only ten of them come back at a time, so the year has to narrow them down."""
+        others = [Work("Principles of economics", [("Ann", f"Lee{n}")], 1990 + n) for n in range(20)]
+        wanted = Work("Principles of economics", [("Alfred", "Marshall")], 1961, type="book")
+        text = "Marshall, A. (1961). Principles of economics. London: Macmillan."
+        (result,) = await check(FakeServices([*others, wanted]), text)
+        assert result.status is Status.VERIFIED
+
+    async def test_a_french_article_stays_with_its_noun(self) -> None:
+        """OpenAlex takes "d'enseignement" for one word, so half of it finds nothing."""
+        words = pipeline.search_words(
+            refs("Roy, P. (1970). Théorie du système d’enseignement français. Paris: Minuit.")[0]
+        )
+        assert words == ["theorie", "du", "systeme", "d'enseignement", "francais"]
+
     async def test_a_reference_without_a_title_is_found_by_its_pages(self) -> None:
         (result,) = await check(FakeServices(WORKS), "Kahneman, D., Tversky, A., Econometrica 47 (1979) 263.")
         assert result.status is Status.VERIFIED
@@ -154,6 +183,13 @@ class TestServicesDown:
         assert unknown.status is Status.NOT_CHECKED
         assert any("OpenAlex" in note for note in unknown.notes)
 
+    async def test_the_search_takes_over_when_the_free_lookup_is_down(self) -> None:
+        services = FakeServices(WORKS, broken={f"{OPENALEX}/autocomplete/works": broken()})  # type: ignore[dict-item]
+        text = "He, K., Zhang, X., Ren, S., & Sun, J. (2016). Deep residual learning for image recognition."
+        (result,) = await check(services, text)
+        assert result.status is Status.VERIFIED and result.searched == ["OpenAlex"] and result.notes == []
+        assert any("title.search" in str(r.url) for r in services.requests)
+
     async def test_everything_down(self) -> None:
         services = FakeServices(WORKS, broken=dict.fromkeys((OPENALEX, CROSSREF, DATACITE, REGISTRY), broken()))  # type: ignore[arg-type]
         results = await check(services, GOOD, MADE_UP, f"{GOOD} https://doi.org/{PROSPECT.doi}")
@@ -181,7 +217,9 @@ class TestManners:
         services = FakeServices(works)
         results = await check(services, *(f"Lee, A. (2001). {w.title}. Oslo." for w in works))
         assert {r.status for r in results} == {Status.VERIFIED}
-        assert len(services.requests) == 25
+        # One free lookup each, and then everything about a hundred works at a time.
+        assert [r.url.path for r in services.requests].count("/autocomplete/works") == 200
+        assert len(services.requests) == 202
 
     async def test_the_slow_searches_stop_after_a_while(self, clock: Clock) -> None:
         services = FakeServices(WORKS)
