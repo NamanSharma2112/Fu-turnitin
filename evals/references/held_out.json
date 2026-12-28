@@ -1,0 +1,1362 @@
+[
+ {
+  "id": "h001",
+  "label": "wrong details",
+  "text": "Goldreich, P. et Nicholson, P. D. Turbulent viscosity and Jupiter's tidal Q. Icarus, 30, 301-304, 1987.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 1977",
+  "found_in": "https://openalex.org/W143552429"
+ },
+ {
+  "id": "h002",
+  "label": "invented",
+  "text": "Delacroix, Hélène. 2011. Régimes d'historicité : présentisme et expériences du temps. Paris : Presses du Marais.",
+  "kind": "book",
+  "language": "fr",
+  "note": "A real title with a made-up author and publisher"
+ },
+ {
+  "id": "h003",
+  "label": "genuine",
+  "text": "Geary, Emily, and Olga Popova. 2017. “Appalachia Region Drives Growth in U.S. Natural Gas Production since 2012.” US Energy Information Administration. Accessed February 17, 2018. https://www.eia.gov/todayinenergy/detail.php?id=33972#tab1.",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "eia.gov",
+  "found_in": "https://openalex.org/W2903452604"
+ },
+ {
+  "id": "h004",
+  "label": "genuine",
+  "text": "KNUUTINEN, ULLA, Kulttuurihistoriallisten materiaalien menneisyys ja tulevaisuus. Kon- servoinnin materiaalitutkimuksen heritolo- giset funktiot. -The heritological functions of materials research of conservation. 157 p. (208 p.) 2009. 115",
+  "kind": "thesis",
+  "language": "fi",
+  "confirmed_by": "University of Jyväskylä repository",
+  "found_in": "https://openalex.org/W227772146"
+ },
+ {
+  "id": "h005",
+  "label": "genuine",
+  "text": "Walker, K. (2006). Use of bacteriophages as novel food additives. Food regulation in the United State, FS06 ANR 490/811, Michigan State University.",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "cited in several articles",
+  "found_in": "https://openalex.org/W2561607838"
+ },
+ {
+  "id": "h006",
+  "label": "genuine",
+  "text": "WOOD JR T. 2002. Pop management: a literatura popular de gestão no Brasil",
+  "kind": "report or web page",
+  "language": "pt",
+  "confirmed_by": "https://openalex.org/W136423494",
+  "found_in": "https://openalex.org/W1970788098"
+ },
+ {
+  "id": "h007",
+  "label": "genuine",
+  "text": "Ragonese A. 1947. Nueva especie del género Schinopsis y área geográfica de las especies argentinas",
+  "kind": "article",
+  "language": "es",
+  "confirmed_by": "cited in later botanical papers",
+  "found_in": "https://openalex.org/W2968822623"
+ },
+ {
+  "id": "h008",
+  "label": "genuine",
+  "text": "Mori, B. A, Proctor, H. C., Walter, D. E., and Evenden, M. L. 2011 Phoretic mite associates of mountain pine beetle at the leading edge of an infestation in northwestern Alberta, Canada. Canadian Entomologist, 143: 44-55.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.4039/n10-043",
+  "found_in": "https://openalex.org/W2922330138"
+ },
+ {
+  "id": "h009",
+  "label": "genuine",
+  "text": "Johnson, H. 2006. Measuring violence against women: Statistical trends 2006 (No. 85-570-XIE)",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "Statistics Canada",
+  "found_in": "https://openalex.org/W2091746119"
+ },
+ {
+  "id": "h010",
+  "label": "genuine",
+  "text": "Bekele, R. (2006). Computer-Assisted Learner Group Formation Based on Personality Traits. PhD thesis, Universiteit van Hamburg.",
+  "kind": "thesis",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W1870818147",
+  "found_in": "https://openalex.org/W3083948061"
+ },
+ {
+  "id": "h011",
+  "label": "genuine",
+  "text": "Bishop, D. C. 2005. Ecology and distribution of the Florida bog frog and flatwoods salamander on Eglin Air Force Base. Dissertation, Virginia Polytechnic Institute and State University, Blacksburg, USA.",
+  "kind": "thesis",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W2182129298",
+  "found_in": "https://openalex.org/W1538688207"
+ },
+ {
+  "id": "h012",
+  "label": "wrong details",
+  "text": "Hartman, M. S. (2014). Edwardian Murderesses: A True History of Thirteen Respectable French and English Women Accused of Unspeakable Crimes. Mineola, NY: Dover.",
+  "kind": "book",
+  "language": "en",
+  "wrong": "title",
+  "note": "Changed from “Victorian Murderesses”",
+  "found_in": "https://openalex.org/W2548460626"
+ },
+ {
+  "id": "h013",
+  "label": "genuine",
+  "text": "Smith, J., Bekker, H. & Cheater, F. (2011) Theoretical versus pragmatic design in qualitative research. Nurse researcher, 18(2), pp.39-51.atzis, 1998).",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.7748/nr2011.01.18.2.39.c8283",
+  "found_in": "https://openalex.org/W3119309519"
+ },
+ {
+  "id": "h014",
+  "label": "genuine",
+  "text": "S. Pita Fernández. 1996. Determinación del tamaño muestral",
+  "kind": "article",
+  "language": "es",
+  "confirmed_by": "https://openalex.org/W45643054",
+  "found_in": "https://openalex.org/W2935698665"
+ },
+ {
+  "id": "h015",
+  "label": "genuine",
+  "text": "Beadle, N. C. W., Evans, O. D., Carolin, R. C., & Tindale, M. D. (1982). Flora of the Sydney region. Wellington, Reed.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2995683674"
+ },
+ {
+  "id": "h016",
+  "label": "wrong details",
+  "text": "P. Pierce and G. Regnier. The Paragon Implementation of the MPI Message Passing Interface. In Proceedings of the Scalable High-Performance Computing Conference, pp. 184190, May 1994.",
+  "kind": "conference",
+  "language": "en",
+  "wrong": "title",
+  "note": "Changed from “NX Message Passing Interface”",
+  "found_in": "https://openalex.org/W2545713427"
+ },
+ {
+  "id": "h017",
+  "label": "genuine",
+  "text": "KRAY, C., ROHS, M., HOOK, J. AND KRATZ, S., 2008. Group Coordination and Negotiation through Spatial Proximity Regions around Mobile Devices on Augmented Tabletops. In 3rd IEEE International Workshop on Horizontal Interactive Human Computer Systems. TABLETOP '08. IEEE, pp. 1-8.",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1109/tabletop.2008.4660176",
+  "found_in": "https://openalex.org/W2748736579"
+ },
+ {
+  "id": "h018",
+  "label": "invented",
+  "text": "Moreau, C., Dhillon, A., & Petersen, L. K. (2015). Serum ferritin trajectories and postpartum fatigue in rural clinics: a stepped-wedge trial. Journal of Community Obstetrics, 22, 301–312.",
+  "kind": "article",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h019",
+  "label": "genuine",
+  "text": "Carroll, A. & Marrero, D. (2006) The role of significant others in adolescent diabetes: a qualitative study. The Diabetes Educators, 32(2), pp. 243-252.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1177/0145721706286893",
+  "found_in": "https://openalex.org/W3119309519"
+ },
+ {
+  "id": "h020",
+  "label": "genuine",
+  "text": "Besson, Mireille, F. Faïta, I. Peretz, A.-M. Bonnel, and J. Requin. \"Singing in the Brain: Independence of Lyrics and Tunes.\" Psychological Science 9/6 (1998): 494-498.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1111/1467-9280.00091",
+  "found_in": "https://openalex.org/W51894300"
+ },
+ {
+  "id": "h021",
+  "label": "genuine",
+  "text": "Serena Yeung, Olga Russakovsky, Ning Jin, Mykhaylo Andriluka, Greg Mori, and Li Fei-Fei. Every moment counts: Dense detailed labeling of actions in complex videos. In International Journal of Computer Vision, 2018.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "IEEE/CVF paper list, International Journal of Computer Vision 126",
+  "found_in": "https://openalex.org/W3045597402"
+ },
+ {
+  "id": "h022",
+  "label": "wrong details",
+  "text": "Goodchild, L.F. (1999) G. Stanley Hall and the study of higher education. The Review of Higher Education, 20(1), pp.69-99.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 1996",
+  "found_in": "https://openalex.org/W3119309519"
+ },
+ {
+  "id": "h023",
+  "label": "genuine",
+  "text": "Dao CD, Zuo MJ, Pandey M. (2014). Selective maintenance for multi-state series-parallel systems under economic dependency. Reliability Engineering and System Safety, 121:240-249.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.ress.2013.09.003",
+  "found_in": "https://openalex.org/W2469042675"
+ },
+ {
+  "id": "h024",
+  "label": "genuine",
+  "text": "Dovier, A., Formisano, A., and Pontelli, E. (2007). An experimental comparison of constraint logic programming and answer set programming. volume 2, pages 1622-1625.",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W150122547",
+  "found_in": "https://openalex.org/W3083948061"
+ },
+ {
+  "id": "h025",
+  "label": "wrong details",
+  "text": "Maltzman JS, Lee AG, Miller NR. Optic neuropathy occurring after bee and wasp sting. Ophthalmology 2003; 107:193-5.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 2000",
+  "found_in": "https://openalex.org/W2579535613"
+ },
+ {
+  "id": "h026",
+  "label": "genuine",
+  "text": "Laakso, M., & Taagepera, R. (1979). 'Ef- fective' number of parties: A measure with application to West Europe. Com- parative Political Studies, 12(1), 3-27.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1177/001041407901200101",
+  "found_in": "https://openalex.org/W3037661773"
+ },
+ {
+  "id": "h027",
+  "label": "wrong details",
+  "text": "Sheiham A. Sociobehavioural risk factors in dental caries- international perspectives. Community Dent Oral Epidemiol 2005; 33(4): 274-279.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Changed from Petersen PE",
+  "found_in": "https://openalex.org/W1599066359"
+ },
+ {
+  "id": "h028",
+  "label": "invented",
+  "text": "World Centre for Coastal Adaptation. (2016). Global outlook on managed retreat 2016: Costs, consent and compensation. Rotterdam: Author.",
+  "kind": "report or web page",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h029",
+  "label": "genuine",
+  "text": "Rao, A. N., Johnson, D. E., Sivaprasad, B., Ladha, J. K., & Mortimer, A. M. (2007). Weed management in direct-seeded rice. Advances in Agronomy, 93, 153-255.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/s0065-2113(06)93004-1",
+  "found_in": "https://openalex.org/W2995683674"
+ },
+ {
+  "id": "h030",
+  "label": "genuine",
+  "text": "Phillips, James C., et al. \"Scalable molecular dynamics with NAMD.\" Journal of computational chemistry 26.16 (2005): 1781-1802.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1002/jcc.20289",
+  "found_in": "https://openalex.org/W2545713427"
+ },
+ {
+  "id": "h031",
+  "label": "wrong details",
+  "text": "Petersen T., Saporta I., Marc-David L. S., Offering a job : Meritocracy and social networks, in: American Journal of Sociology, vol. 106, n° 3, p. 763-816, 2000",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Third author is Marc-David L. Seidel. Found like this",
+  "found_in": "https://openalex.org/W7147655425"
+ },
+ {
+  "id": "h032",
+  "label": "genuine",
+  "text": "Marantika, Carla Rizka. \"Analisis Faktor-Faktor Yang Mempengaruhi Kelancaran Pengambalian Kredit Usaha Rakyat (KUR) Mikro (Studi Kasus Pada PT Bank BRI (Persero) Tbk. Unit Tawangsari II, Cabang Sukoharjo Tahun 2013)\". (Skripsi-Universitas Dipnegoro Semarang. 2013).",
+  "kind": "thesis",
+  "language": "id",
+  "confirmed_by": "OpenAlex, found by title",
+  "found_in": "https://openalex.org/W2787150936"
+ },
+ {
+  "id": "h033",
+  "label": "wrong details",
+  "text": "Tsubo, M., S. Walker, and E. Mukhala. 2001. Comparisons of radiation use efficiency of mono-/inter-cropping systems with different row orientations. Field Crops Res. 71: 17 -29. doi:10.1016/S0378-4290(01)00145-9",
+  "kind": "article",
+  "language": "en",
+  "wrong": "doi",
+  "note": "Belongs to another article in the same journal",
+  "found_in": "https://openalex.org/W2552392821"
+ },
+ {
+  "id": "h034",
+  "label": "genuine",
+  "text": "Breman, J. 1993. Beyond Patronage and Exploitation: Changing Agrarian Relations in South Gujarat, Delhi: Oxford University Press.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2599973099"
+ },
+ {
+  "id": "h035",
+  "label": "invented",
+  "text": "Marchetti, E. (2015) 'Deriving Morality from Politics: Rethinking the Formula of Humanity', Journal of Practical Philosophy, 28(3), pp. 201–224.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h036",
+  "label": "wrong details",
+  "text": "Daubin V, Gouy M, Perriere G: Bacterial molecular phylogeny using Bayesian approach. Genome Inform Ser Workshop Genome Inform 2001, 12: 155–164.",
+  "kind": "conference",
+  "language": "en",
+  "wrong": "title",
+  "note": "Changed from “supertree approach”",
+  "found_in": "https://openalex.org/W2131091257"
+ },
+ {
+  "id": "h037",
+  "label": "genuine",
+  "text": "Cramer, Tim, et al. \"OpenMP Programming on Intel R Xeon Phi TM Coprocessors: An Early Performance Comparison.\" (2012).",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W2269751313",
+  "found_in": "https://openalex.org/W2545713427"
+ },
+ {
+  "id": "h038",
+  "label": "genuine",
+  "text": "-Brand AA, Chikte UME, Thomas CJ: Choosing dentistry as a career -A profile of entering students (1992) to the University of Sydney, Australia. Australian Dental Journal 1996; 41: 198-205.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1111/j.1834-7819.1996.tb04856.x",
+  "found_in": "https://openalex.org/W4240685851"
+ },
+ {
+  "id": "h039",
+  "label": "genuine",
+  "text": "Sacerdote, A. B., and R. B. King. 2009. Dissolved oxygen requirements for hatching success of two ambystomatid salamanders in restored ephemeral ponds. Wetlands 29:1202-1213.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1672/08-235.1",
+  "found_in": "https://openalex.org/W1538688207"
+ },
+ {
+  "id": "h040",
+  "label": "genuine",
+  "text": "Rhoades BE, 1974. Fixed point iterations using in finite matrices. Trans. Amer. Math. Soc., 196: 161-176.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1090/s0002-9947-1974-0348565-1",
+  "found_in": "https://openalex.org/W2806045900"
+ },
+ {
+  "id": "h041",
+  "label": "genuine",
+  "text": "Labite, H. 2008. Analysis of Health benefits versus costs of interventions in the urban water system in Accra, using Quantitative Microbial Risk Assessment. MSc thesis. Delft, the Netherlands: UNESCO-IHE Institute for Water Education.",
+  "kind": "thesis",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W230732771",
+  "found_in": "https://openalex.org/W3125478868"
+ },
+ {
+  "id": "h042",
+  "label": "genuine",
+  "text": "Skogsberg, K. (2009). Multiple modes of voluntary visual attention: Analysis of within test reliability, between group differences, and the interrelationships among tests of voluntary visual attention. Dissertation Abstracts International, 69(11-B), 7163.",
+  "kind": "thesis",
+  "language": "en",
+  "confirmed_by": "Northwestern University repository",
+  "found_in": "https://openalex.org/W2584354432"
+ },
+ {
+  "id": "h043",
+  "label": "genuine",
+  "text": "K.D. Kreuer, A. Rabeneau, W. Weppner, Angew. Chem. Int. Ed. Engl., 1982, 21, 208- 209.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1002/anie.198202082",
+  "found_in": "https://openalex.org/W2146880885"
+ },
+ {
+  "id": "h044",
+  "label": "genuine",
+  "text": "Kabatchnik, A. (2010). Blood on the Stage, 1925-1950: Milestone Plays of Crime, Mystery, and Detection. Lanham, MD: Scarecrow Press.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2548460626"
+ },
+ {
+  "id": "h045",
+  "label": "wrong details",
+  "text": "Eren, E. İşletme Yöneticiliği. (14.Baskı). İstanbul: Beta Basım Yayın; 2013; 667-688.",
+  "kind": "book",
+  "language": "tr",
+  "wrong": "authors",
+  "note": "Changed from Koçel, T.",
+  "found_in": "https://openalex.org/W7240459747"
+ },
+ {
+  "id": "h046",
+  "label": "invented",
+  "text": "Nakagawa, R., & Ellsworth, P. (2013). Soil respiration responses to alternating irrigation in terraced vineyards. Field Crops Res., 151, 77–86. https://doi.org/10.1016/s0378-4290(01)00143-5",
+  "kind": "article",
+  "language": "en",
+  "note": "With the DOI of another article"
+ },
+ {
+  "id": "h047",
+  "label": "invented",
+  "text": "Petrov, I. V.; Sandoval, M. Diffusion ordered nuclear magnetic resonance spectroscopy: principles and applications. Annu. Rep. Magn. Reson. 2005, 17, 88–131.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h048",
+  "label": "genuine",
+  "text": "Tscherne H, Oestern HJ. A new classification of soft-tissue damage in open and closed fractures (author’s transl). Unfallheilkunde 1982;85:111–5.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W132354765",
+  "found_in": "https://openalex.org/W1896516291"
+ },
+ {
+  "id": "h049",
+  "label": "genuine",
+  "text": "Hope, L.; Cofie, O.; Keraita, B; Drechsel, P. 2009. Gender and urban agriculture: the case of Accra, Ghana. In Chapter 4 of Women feeding cities -mainstreaming gender in urban agriculture and food security, ed.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "book contents",
+  "found_in": "https://openalex.org/W3125478868"
+ },
+ {
+  "id": "h050",
+  "label": "genuine",
+  "text": "Chen YQ (1986) The vertical distribution of some pelagic copepods in the eastern tropical Pacific. California Cooperative Oceanic Fisheries Investigations Reports 27, 205-227.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W175192275",
+  "found_in": "https://openalex.org/W2185038596"
+ },
+ {
+  "id": "h051",
+  "label": "genuine",
+  "text": "Robertson MJ, Ritz J. Biology and clinical relevance of human natural killer cells. Blood.1990; 76(12):2421-2438.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1182/blood.v76.12.2421.2421",
+  "found_in": "https://openalex.org/W26544716"
+ },
+ {
+  "id": "h052",
+  "label": "invented",
+  "text": "Lehtonen, M., & Garcés, P. (2020). Estimating household food waste from municipal tanker logs: A hierarchical Bayesian approach. Waste Systems Research, 7(2), 88–104.",
+  "kind": "article",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h053",
+  "label": "invented",
+  "text": "Fairweather, J. (1994). The Ledger and the Loom: Credit, Kinship and Cloth in Upland Lancashire. Manchester: Pennine University Press.",
+  "kind": "book",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h054",
+  "label": "invented",
+  "text": "Haddad, N., Ferrante, L., & Cho, E. (2020). Sleep regularity and dissertation progress among part-time doctoral candidates. J Am Coll Health, 68(9), 1021–1029. doi:10.1080/07448481.2020.9999999",
+  "kind": "article",
+  "language": "en",
+  "note": "With a DOI that isn't registered"
+ },
+ {
+  "id": "h055",
+  "label": "invented",
+  "text": "Okafor, L., & Brandt, M. (2014). Recent developments in the MAFFT multiple sequence alignment program. Journal of Computational Genomics, 6(2), 112–125.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h056",
+  "label": "wrong details",
+  "text": "Haute, E. van, & Delwit, P. (2006). Region- alist parties in Belgium (VU, RW, FDF): Victims of their own success? Regional and Federal Studies, 16(3), 297-313.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Second author changed from Pilet, J. B.",
+  "found_in": "https://openalex.org/W3037661773"
+ },
+ {
+  "id": "h057",
+  "label": "genuine",
+  "text": "Sengers, F., A. Wieczorek & R. Raven (2016), 'Experimenting for sustainability transitions: A systematic literature review'. Technological Forecasting & Social Change, http:// dx. doi. org/ 10. 1016/ j. techfore. 2016. 08. 031.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.techfore.2016.08.031",
+  "found_in": "https://openalex.org/W2792502601"
+ },
+ {
+  "id": "h058",
+  "label": "wrong details",
+  "text": "Lagage P., O., Drury L., O., The maximum energy of cosmic rays accelerated by supernova shocks, in: A&A, vol. 125, p. 249-257, 1983",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Second author changed from Cesarsky",
+  "found_in": "https://openalex.org/W2921230382"
+ },
+ {
+  "id": "h059",
+  "label": "genuine",
+  "text": "Sümer, Fatma. Sendikal Hakların Kullanılmasının Engellenmesi Suçları, (Yayımlanmamış Yüksek Lisans Tezi), İstanbul Üniversitesi Sosyal Bilimler Enstitüsü, İstanbul, 2015.",
+  "kind": "thesis",
+  "language": "tr",
+  "confirmed_by": "https://openalex.org/W7241797194",
+  "found_in": "https://openalex.org/W7241360927"
+ },
+ {
+  "id": "h060",
+  "label": "genuine",
+  "text": "Van Asselt ADI, Dirksen CD, Arntz A, et al. The cost of borderline personality disorder: societal cost of illness in BPD-patients. Eur Psychiatry 2007; 22(6): 354-361.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.eurpsy.2007.04.001",
+  "found_in": "https://openalex.org/W2621123678"
+ },
+ {
+  "id": "h061",
+  "label": "genuine",
+  "text": "P. I. Cohen, P. R. Pukite, J. M. V. Hove, and C. S. Lent, \"Reflection high energy electron diffraction studies of epitaxial growth on semiconductor surfaces,\" J. Vac. Sci. Technol. Vac. Surf. Films 4(3), 1251-1258 (1986) [doi:10.1116/1.573410].",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1116/1.573410",
+  "found_in": "https://openalex.org/W2441503596"
+ },
+ {
+  "id": "h062",
+  "label": "invented",
+  "text": "Lindqvist, A., & Osei, K. (2009). Mindfulness-based stress reduction (MBSR). Clinical Mindfulness Quarterly, 3, 14–29.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h063",
+  "label": "genuine",
+  "text": "Chengmin, C., Yufeng, Z., Lijun, M. (2012). Assessment for central heating systems with different heat sources: A case study. Energy and Buildings, 48, 168-174.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.enbuild.2012.01.025",
+  "found_in": "https://openalex.org/W2607180828"
+ },
+ {
+  "id": "h064",
+  "label": "wrong details",
+  "text": "Ohta, M., Matsui, K., Hiratsu, K., Shinshi, H., and Ohme-Takagi, M. (2001). Repression Domains of Class II ERF Transcriptional Repressors Share an Essential Motif for Active Repression. Plant Cell Online 13, 1959-1968. doi:10.1105/tpc.010126.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "doi",
+  "note": "Belongs to another article in the same journal",
+  "found_in": "https://openalex.org/W4206999670"
+ },
+ {
+  "id": "h065",
+  "label": "genuine",
+  "text": "International Council for Science (2008) Science plan on hazards and disas- ters: earthquakes, floods and landslides. ICSU Regional Office for Asia and Pacific, Kuala Lumpur, Malaysia.",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "council.science",
+  "found_in": "https://openalex.org/W2750248449"
+ },
+ {
+  "id": "h066",
+  "label": "wrong details",
+  "text": "Zhang, Y. and D. Reinberg, Transcription regulation by histone methylation: interplay between different covalent modifications of the Core histone Tails. Genes Dev, 2004. 15(18): p. 2343-60.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 2001",
+  "found_in": "https://openalex.org/W1653863904"
+ },
+ {
+  "id": "h067",
+  "label": "genuine",
+  "text": "Krogias C, Schro ¨der A, Wiendl H, Hohlfeld R, Gold R (2010) ''Chronic cerebrospinal venous insufficiency'' and multiple sclerosis: critical analysis and first observation in an unselected cohort of MS patients. Nervenartz 81: 740- 746.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "Nervenarzt 81:740 (German title translated)",
+  "found_in": "https://openalex.org/W2050885173"
+ },
+ {
+  "id": "h068",
+  "label": "genuine",
+  "text": "Dos Santos, T.O., Carvalho, J.F. and Hernandes, A.C., 2004. Synthesis and crystal growth of sillenite phases in the Bi 2 O 3 -TiO 2 -Nb 2 O 5 system, Crystal Research Technology, 39, (10): 868-872,.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1002/crat.200410268",
+  "found_in": "https://openalex.org/W7239696151"
+ },
+ {
+  "id": "h069",
+  "label": "wrong details",
+  "text": "Tropp, J. A., A. C. Gilbert, and M. J. Strauss, \"Algorithms for simultaneous sparse approximation. Part I: Convex relaxation,\" Signal Process. (Special Issue on Sparse Approximations in Signal and Image Processing) 86 (2006): 572-588.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "title",
+  "note": "Changed from “Part I: Greedy pursuit”. Part II has this subtitle",
+  "found_in": "https://openalex.org/W2553575178"
+ },
+ {
+  "id": "h070",
+  "label": "wrong details",
+  "text": "Ago, H.; Petritsch, K.; Shaffer, M. S. P.; Windle, A. H.; & Friend, R. H. (1995). Composites of carbon nanotubes and conjugated polymers for photovoltaic devices. Adv. Matls. Vol. 11, pp. 1281-1285.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 1999",
+  "found_in": "https://openalex.org/W1574850109"
+ },
+ {
+  "id": "h071",
+  "label": "genuine",
+  "text": "S. Rachev and L. Rüschendorf, Mass Transportation Problems, Volume I: Theory , Springer, New York, 1998.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2963952936"
+ },
+ {
+  "id": "h072",
+  "label": "wrong details",
+  "text": "Bonneterre, J.; Buzdar, A.; Nabholtz, J.-M. A.; Robertson, J. F. R.; Thurlimann, B.; von Euler, M.; Sahmoud, T.et. al. Cancer 2001, 92, 2247- 2258. doi:10.1002/cncr.10123",
+  "kind": "article",
+  "language": "en",
+  "wrong": "doi",
+  "note": "Not registered",
+  "found_in": "https://openalex.org/W2292278639"
+ },
+ {
+  "id": "h073",
+  "label": "genuine",
+  "text": "Kramer, J. (2011). Konsumpcja -ewolucja ról i znaczeń. Konsump. Rozwój, 1, 5-14.",
+  "kind": "article",
+  "language": "pl",
+  "confirmed_by": "https://openalex.org/W1552007803",
+  "found_in": "https://openalex.org/W2532523239"
+ },
+ {
+  "id": "h074",
+  "label": "genuine",
+  "text": "Thaler, Ulrich (2005) \"Narrative and Syntax: New Perspectives on the Late Bronze Age Palace of Pylos, Greece\", in: Akkelies van Nes (ed.), Space Syntax: 5th International Symposium. Conference Delft, 13-17 June 2005, Amsterdam, pp. 323-339.",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "conference proceedings",
+  "found_in": "https://openalex.org/W2276516370"
+ },
+ {
+  "id": "h075",
+  "label": "genuine",
+  "text": "Ravazzoli, Elisa. \"Cinemagoing as Spatially Contextualised Cultural and Social Practice.\" Aplhaville Journal of Film and Screen Media issue 11, zomer 2016.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.33178/alpha.11.02",
+  "found_in": "https://openalex.org/W3043557510"
+ },
+ {
+  "id": "h076",
+  "label": "genuine",
+  "text": "Mittenhuber G. 2001. Comparative genomics and evolution of genes encoding bacterial (p)ppGpp synthetases/hydrolases (the Rel, RelA and SpoT proteins)",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W2147075264",
+  "found_in": "https://openalex.org/W1952722535"
+ },
+ {
+  "id": "h077",
+  "label": "invented",
+  "text": "Harcourt, D. W. (1988). An introduction to equilibrium thermodynamics. Oxford: Meridian Press.",
+  "kind": "book",
+  "language": "en",
+  "note": "A real title with a made-up author and publisher"
+ },
+ {
+  "id": "h078",
+  "label": "wrong details",
+  "text": "Davis, V.M., and Johnson, W.G. 2008. Glyphosate-resistant horseweed (Conyza Canadensis) emergence, survival, and fecundity in no-till soybean. Weed Sci. 56: 231-236. doi:10.1614/WS-07-093.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "doi",
+  "note": "The registered DOI ends in .1. Found like this",
+  "found_in": "https://openalex.org/W2995683674"
+ },
+ {
+  "id": "h079",
+  "label": "wrong details",
+  "text": "Lafford, B. (2004). The effect of the context of learning (classroom vs. study abroad) on the use of communication strategies by learners of Spanish as a second language. Studies in Second Language Acquisition, 26(2), 201-26.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "title",
+  "note": "“(classroom vs. study abroad)” isn't part of the title. Found like this",
+  "found_in": "https://openalex.org/W2047683631"
+ },
+ {
+  "id": "h080",
+  "label": "genuine",
+  "text": "Laennec, R. T. (1819). De l’auscultation médiate, ou Traité des diagnostics des maladies des poumons et du cœur. Gallica, BnF.",
+  "kind": "book",
+  "language": "fr",
+  "confirmed_by": "Gallica",
+  "found_in": "https://openalex.org/W2763803496"
+ },
+ {
+  "id": "h081",
+  "label": "wrong details",
+  "text": "Vivier E, Bottino C, Pende D, et al. Different checkpoints in human NK-cell activation. Trends in immunology. 2004; 25(12):670-676.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "First author changed from Moretta L",
+  "found_in": "https://openalex.org/W26544716"
+ },
+ {
+  "id": "h082",
+  "label": "invented",
+  "text": "Abernathy, C., Tshabalala, N., & Ruiz, D. (2019). Peer feedback latency and revision depth in first-year doctoral writing groups. Studies in Graduate Education and Supervision, 11(3), 245–263.",
+  "kind": "article",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h083",
+  "label": "genuine",
+  "text": "Calladine, Christopher Reuben (1986). \"Inelastic Behaviour of Plates and Shells\". In: Springer Berlin Heidelberg. Chap. Analysis of large plastic deformations in shell structures.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "10.1007/978-3-642-82776-1_4",
+  "found_in": "https://openalex.org/W2902617670"
+ },
+ {
+  "id": "h084",
+  "label": "invented",
+  "text": "Iyer, S., Kowalczyk, M., & Boateng, F. (2014). Partner trust signals in short-lived virtual supply networks. Expert Systems with Applications, 41, 3310–3321. doi:10.1016/j.eswa.2009.01.015",
+  "kind": "article",
+  "language": "en",
+  "note": "With the DOI of another article"
+ },
+ {
+  "id": "h085",
+  "label": "genuine",
+  "text": "Hodgkins PS, Wu HQ, Zielke HR, Schwarcz R. 2-Oxoacids regulate kynurenic acid production in the rat brain: studies in vitro and in vivo. J Neurochem 1999; 72:643-51.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1046/j.1471-4159.1999.0720643.x",
+  "found_in": "https://openalex.org/W7242719084"
+ },
+ {
+  "id": "h086",
+  "label": "genuine",
+  "text": "Bohman, James. 2000. The Importance of the Second Person: Interpretation, Practical Knowl- edge, and Normative Attitudes. In H.H. Kögler and K.R. Stueber, eds, Empathy and Agency: The Problem of Understanding in the Human Sciences. Boulder, CO: Westview Press, 222-242.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "publisher's list",
+  "found_in": "https://openalex.org/W4382863505"
+ },
+ {
+  "id": "h087",
+  "label": "genuine",
+  "text": "DEKKER, S. Ten questions about human error : a new view of human factors and system safety. [s.l.] Lawrence Erlbaum, 2005.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W4256245520"
+ },
+ {
+  "id": "h088",
+  "label": "genuine",
+  "text": "R. W. Hamming, Numerical Methods for Scientists and Engi- neers (McGraw-Hill, Inc., New York, NY, USA, 1973).",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2495452215"
+ },
+ {
+  "id": "h089",
+  "label": "genuine",
+  "text": "MERRILL, D., KALANITHI, J. AND MAES, P., 2007. Siftables: towards sensor network user interfaces. In Proceedings of the 1st International Conference on Tangible and Embedded Interaction. TEI '07. New York, NY, USA: ACM, pp. 75-78.",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1145/1226969.1226984",
+  "found_in": "https://openalex.org/W2748736579"
+ },
+ {
+  "id": "h090",
+  "label": "genuine",
+  "text": "Biocca, M. (a cura di) (2006). Cittadini competenti costruiscono azioni per la salute. I piani per la salute in Emilia Romagna 2000-2004. Milano: Franco Angeli.",
+  "kind": "book",
+  "language": "it",
+  "confirmed_by": "publisher's list",
+  "found_in": "https://openalex.org/W2523122597"
+ },
+ {
+  "id": "h091",
+  "label": "genuine",
+  "text": "Rossall Valentine, D. (2015) Solving the UK Housing Crisis, The Bow Group: London",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "cited in other papers",
+  "found_in": "https://openalex.org/W4232388537"
+ },
+ {
+  "id": "h092",
+  "label": "genuine",
+  "text": "Dirocco DN, Shadel WG: Gender differences in adolescents' responses to themes of relaxation in cigarette advertising: Relationship to intentions to smoke. Addict Behav. 2007, 32: 205-213. 10.1016/j.addbeh.2006.03.035.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.addbeh.2006.03.035",
+  "found_in": "https://openalex.org/W1998641877"
+ },
+ {
+  "id": "h093",
+  "label": "genuine",
+  "text": "Latour, Bruno, and S. Woolgar. 1979. Laboratory Life: The Social Construction of Scientific Facts. London: Sage.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W4382863505"
+ },
+ {
+  "id": "h094",
+  "label": "genuine",
+  "text": "Ashton, R. E., Jr. 1992. Rare: flatwoods salamander. Pages 39-43 in P. Moler, ed. Rare and endangered biota of Florida, volume 3. Amphibians and reptiles. University Press of Florida, Gainesville, USA.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "book contents",
+  "found_in": "https://openalex.org/W1538688207"
+ },
+ {
+  "id": "h095",
+  "label": "genuine",
+  "text": "Minguez-Mosquera M.I., Hornero-Mendez D., Perez-Galvez A. [2002], Carotenoids and Provitamin A in Functional Foods, CRC Press LLC.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "book contents",
+  "found_in": "https://openalex.org/W1519655567"
+ },
+ {
+  "id": "h096",
+  "label": "genuine",
+  "text": "Nattinger J.R. 1992. Lexical phrases and language teaching",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2047683631"
+ },
+ {
+  "id": "h097",
+  "label": "wrong details",
+  "text": "Zheng Shou, Dongang Wang, Lei Zhang, Kazuyuki Miyazawa, and Shih-Fu Chang. Autoloc: Weakly-supervised temporal action localization in untrimmed videos. In European Conference on Computer Vision, pages 154-171, 2018.",
+  "kind": "conference",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Second author changed from Hang Gao",
+  "found_in": "https://openalex.org/W3045597402"
+ },
+ {
+  "id": "h098",
+  "label": "genuine",
+  "text": "Merleau-Ponty, Maurice. The Visible and the Invisible, trans. Alphonso Lingis, Evanston: Northwestern University Press, 1968.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "library catalogues",
+  "found_in": "https://openalex.org/W2887779396"
+ },
+ {
+  "id": "h099",
+  "label": "genuine",
+  "text": "Levine, M. (2002). A mind at a time. New York: Simon & Schuster.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W580543420",
+  "found_in": "https://openalex.org/W171276196"
+ },
+ {
+  "id": "h100",
+  "label": "genuine",
+  "text": "Couturier J, Isserlin L., Lock J., Family-Based Treatment for Adolescents With Anorexia Nervosa : A Dissimination Study, Eating Disorders 2010, 18, pp. 199-209.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1080/10640261003719443",
+  "found_in": "https://openalex.org/W3118469558"
+ },
+ {
+  "id": "h101",
+  "label": "genuine",
+  "text": "THOMAS, D. B.; MANGAN, R. L. Oviposition and wound-visiting behaviour of the screwworm fly, Cochliomyia hominivorax (Diptera: Calliphoridae). Annals of the Entomological Society of America, v. 82: p. 526-534, 1989.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1093/aesa/82.4.526",
+  "found_in": "https://openalex.org/W7120485932"
+ },
+ {
+  "id": "h102",
+  "label": "wrong details",
+  "text": "Tadesse, T., 2006. Environmental concern and its implication to household waste separation and disposal: evidence from Mekelle, Ethiopia. Resources, Conservation and Recycling 53(4), 183-191.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 2009",
+  "found_in": "https://openalex.org/W7207907655"
+ },
+ {
+  "id": "h103",
+  "label": "genuine",
+  "text": "Dixon-Woods, M., Young, B. & Heney, D. (1999) Partnerships with children. BMJ: British Medical Journal, 319(7212), p.778.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1136/bmj.319.7212.778",
+  "found_in": "https://openalex.org/W3119309519"
+ },
+ {
+  "id": "h104",
+  "label": "genuine",
+  "text": "B. S. Swartzentruber, C. M. Matzke, D. L. Kendall, and J. E. Houston, \"STM measurements of step-flow kinetics during atom removal by low-energy-ion bombardment of Si(001),\" Surf. Sci. 329(1-2), 83-89 (1995) [doi:10.1016/0039- 6028(95)00042-9].",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/0039-6028(95)00042-9",
+  "found_in": "https://openalex.org/W2441503596"
+ },
+ {
+  "id": "h105",
+  "label": "invented",
+  "text": "R. Castellanos, H. Ito, and F. Weber, “Stable recovery of sparse overcomplete representations in the presence of noise,” IEEE Trans. Signal Process., vol. 58, no. 4, pp. 2210–2222, 2010.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h106",
+  "label": "genuine",
+  "text": "Lodato G., Conditions aux limites tridimensionnelles pour la simulation directe et aux grandes échelles des écoulements turbulents: modélisation de sous-maille pour la turbulence en région de proche paroi, INSA de Rouen, 2008",
+  "kind": "thesis",
+  "language": "fr",
+  "confirmed_by": "cited in a later thesis from the same institute",
+  "found_in": "https://openalex.org/W7143668603"
+ },
+ {
+  "id": "h107",
+  "label": "genuine",
+  "text": "A. Fernandes, Os cónegos regrantes de Santo Agostinho no norte de Portugal em finais da Ida- de Média, Tese de Doutoramento na Universidade de Coimbra, Coimbra 2010.",
+  "kind": "thesis",
+  "language": "pt",
+  "confirmed_by": "https://openalex.org/W7070069413",
+  "found_in": "https://openalex.org/W2898281284"
+ },
+ {
+  "id": "h108",
+  "label": "genuine",
+  "text": "VIZEU F. 2008. Management no Brasil em perspectiva histórica: o projeto do IDORT nas décadas de 30 e 40. 2008",
+  "kind": "thesis",
+  "language": "pt",
+  "confirmed_by": "https://openalex.org/W148340867",
+  "found_in": "https://openalex.org/W1970788098"
+ },
+ {
+  "id": "h109",
+  "label": "genuine",
+  "text": "Hess V. F., Über Beobachtungen der durchdringenden Strahlung bei sieben Freiballonfahrten, in: Z. Phys., vol. 13, p. 1084, 1912",
+  "kind": "article",
+  "language": "de",
+  "confirmed_by": "https://openalex.org/W2623709546",
+  "found_in": "https://openalex.org/W2921230382"
+ },
+ {
+  "id": "h110",
+  "label": "genuine",
+  "text": "R Fornari and L Sorba. Crystal growth of materials for energy production and energy-saving applications. Edizioni ETS, Pisa, 2011.",
+  "kind": "book",
+  "language": "en",
+  "confirmed_by": "publisher's list",
+  "found_in": "https://openalex.org/W2487664648"
+ },
+ {
+  "id": "h111",
+  "label": "genuine",
+  "text": "Jones, Andrew 2017 Rock Art and Ontology. Annual Review of Anthropology 46:167-81.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1146/annurev-anthro-102116-041354",
+  "found_in": "https://openalex.org/W3084788425"
+ },
+ {
+  "id": "h112",
+  "label": "genuine",
+  "text": "Witemeyer, Hugh. \"English and Italian Portraiture in Daniel Deronda.\" Nineteenth-Century Fiction. Vol. 30, No. 4 (Mar., 1976), pp. 477-494. JSTOR. Web. Accessed 12 March 2011.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.2307/2933556",
+  "found_in": "https://openalex.org/W2286718942"
+ },
+ {
+  "id": "h113",
+  "label": "genuine",
+  "text": "Holve S. Envenomations. Dalam: Behrman RE, Kliegman RM, Jenson HB, penyunting. Nelson text- book of pediatrics. Edisi ke-16. Philadelphia: Saunders; 2000. h. 2174-8.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "book contents",
+  "found_in": "https://openalex.org/W2579535613"
+ },
+ {
+  "id": "h114",
+  "label": "genuine",
+  "text": "Deceulaer, H., 'Dealing with diversity: pedlars in the Southern Netherlands in the eighteenth century', Blondé, B., Stabel, P., Stobart, J. en Van Damme, I., reds., Buyers and Sellers. Retail circuits and practices in medieval and early modern Europe, Studies in European urban history (1100-1800) 9, Turnhout, 2006, 171-198.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1484/m.seuh-eb.4.00120",
+  "found_in": "https://openalex.org/W7236542870"
+ },
+ {
+  "id": "h115",
+  "label": "genuine",
+  "text": "G. Jura and W. D. Harkins, J. Chem. Phys., 1943, 11, 430-431.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "J. Chem. Phys. 11, 430 holds two papers by these authors",
+  "found_in": "https://openalex.org/W2146880885"
+ },
+ {
+  "id": "h116",
+  "label": "genuine",
+  "text": "Jones, M. P., Talley, N. J., Eslick, G. D., Dubois, D., & Tack, J. (2008). Community subgroups in dyspepsia and their association with weight loss. The American journal of gastroenterology, 103(8), 2051-2060.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1111/j.1572-0241.2008.01935.x",
+  "found_in": "https://openalex.org/W2969845093"
+ },
+ {
+  "id": "h117",
+  "label": "genuine",
+  "text": "Andersen T. M. 2007. The Nordic Model: Embracing globalization and sharing risks, The Research Institute of the Finnish Economy (ETLA)",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "publisher's list",
+  "found_in": "https://openalex.org/W2926365368"
+ },
+ {
+  "id": "h118",
+  "label": "genuine",
+  "text": "Khalsa. 2018. Interoception and Mental Health: A Roadmap",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "10.1016/j.bpsc.2017.12.004",
+  "found_in": "https://openalex.org/W2896402246"
+ },
+ {
+  "id": "h119",
+  "label": "invented",
+  "text": "Castellano, G., & Wu, J. (2022). Detecting fabricated citations in graduate theses: A field experiment. Research Integrity and Peer Review, 7, 14. https://doi.org/10.1186/s41073-022-00999-4",
+  "kind": "article",
+  "language": "en",
+  "note": "With a DOI that isn't registered"
+ },
+ {
+  "id": "h120",
+  "label": "genuine",
+  "text": "Antonio, Muhammad Syafi'i. Bank Syariah dari Teori ke Praktek. Jakarta: Gema Insani. 2001.",
+  "kind": "book",
+  "language": "id",
+  "confirmed_by": "https://openalex.org/W200743662",
+  "found_in": "https://openalex.org/W2787150936"
+ },
+ {
+  "id": "h121",
+  "label": "genuine",
+  "text": "Syroka, J. & Nucifora, A. 2010, \"National drought insurance for Malawi\", World Bank Policy Research Working Paper Series, Vol, .",
+  "kind": "report or web page",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1596/1813-9450-5169",
+  "found_in": "https://openalex.org/W2614075221"
+ },
+ {
+  "id": "h122",
+  "label": "genuine",
+  "text": "Romero, Estrella/Gomez-Fraguela, J. Antonio/Luengo, M. Angeles/Sobral, Jorge, 2003: The Self-Control Construct in the General Theory of Crime. An Investigation in Terms of Per- sonality Psychology. Psychology, Crime & Law 9: 61-86.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1080/10683160308142",
+  "found_in": "https://openalex.org/W2625201058"
+ },
+ {
+  "id": "h123",
+  "label": "wrong details",
+  "text": "Grinder, A., and McCoy, S. (1986). The good guide: A sourcebook for interpreters, docents, and tour guides. Scottsdale, AZ: Ironwood Publishing.",
+  "kind": "book",
+  "language": "en",
+  "wrong": "year",
+  "note": "Published in 1985. Found like this",
+  "found_in": "https://openalex.org/W2288318508"
+ },
+ {
+  "id": "h124",
+  "label": "genuine",
+  "text": "Whitehead, P.G., Wilby, R.L., Battarbee, R.W., et al (2009): A review of the potential impacts of climate change on surface water quality. Hydrol Sci J 54:101–123.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1623/hysj.54.1.101",
+  "found_in": "https://openalex.org/W2942574318"
+ },
+ {
+  "id": "h125",
+  "label": "wrong details",
+  "text": "Shapiro SD, Barnes PJ, Rennard SI. Chronic bronchitis and emphysema. In: Mason RJ, Broaddus VC, Martin TR, King TE Jr, Schraufnagel DE, Murray JF, et al., editors. Murray and Nadel′s Textbook of Respiratory Medicine. 5 th ed. Philadelphia: Saunders Elsevier; 2010. p. 919-76.",
+  "kind": "chapter",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Second author changed from Reilly JJ",
+  "found_in": "https://openalex.org/W2032229577"
+ },
+ {
+  "id": "h126",
+  "label": "genuine",
+  "text": "Romani, A.M., Amalfitano, S., Artigas, J., et al. (2013): Microbial biofilm structure and organic matter use in mediterranean streams. Hydrobiologia 719:43–58.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1007/s10750-012-1302-y",
+  "found_in": "https://openalex.org/W2942574318"
+ },
+ {
+  "id": "h127",
+  "label": "genuine",
+  "text": "LAVRIC, V., BAETENS, D., PLES V., DE RUYCK, J., Entropy generation reduction through chemical pinch analysis, Applied Thermal Engineering, v. 23, p. 1837 -1845, 2003.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/s1359-4311(03)00137-6",
+  "found_in": "https://openalex.org/W2995970829"
+ },
+ {
+  "id": "h128",
+  "label": "wrong details",
+  "text": "Graham, S., Struck, M., Richarson, J., & Berninger, V. (2006). Dimensions of good and poor handwriting legibility in first and second graders: Motor programs, visual- spatial arrangement, and letter formation parameter setting. Developmental Neuropsychology, 29, 43-60.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "Third author is Santoro, not Richarson. Found like this",
+  "found_in": "https://openalex.org/W171276196"
+ },
+ {
+  "id": "h129",
+  "label": "genuine",
+  "text": "SLEZÁČKOVÁ, Alena. Průvodce pozitivní psychologií: nové přístupy, aktuální poznatky, praktické aplikace. Vyd. 1. Praha: Grada, 2012, 304 s. Psyché (Grada). ISBN 978-802-4735- 078.",
+  "kind": "book",
+  "language": "cs",
+  "confirmed_by": "https://openalex.org/W2598217784",
+  "found_in": "https://openalex.org/W2621067275"
+ },
+ {
+  "id": "h130",
+  "label": "genuine",
+  "text": "SENSEVY G. (2009). « Outline of a joint action theory in didactics ». In Proceedings of the Sixth Conference of European Research in Mathematics Education (January 28th-February 1st ). 2009). Lyon : INRP, p. 113-122. En ligne : http://www.inrp.fr/publications/edition-electronique/cerme6/wg9-12-sensevy.pdf (consulté le 1er août 2011).",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W2186606736",
+  "found_in": "https://openalex.org/W1799552400"
+ },
+ {
+  "id": "h131",
+  "label": "invented",
+  "text": "Quispe Rojas, M. (2017). Gobernanza del agua y conflicto comunal en la cuenca alta del Mantaro, 1990-2015 (Tesis doctoral). Universidad Nacional del Centro Andino, Huancayo.",
+  "kind": "thesis",
+  "language": "es",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h132",
+  "label": "genuine",
+  "text": "Heredia, A.; Meunier, V.; Bdikin, I. K.; Gracio, J.; Balke, N.; Jesse, S.; Tselev, A.; Agarwal, P. K.; Sumpter, B. G.; Kalinin, S. V. Adv. Funct. Mater. 2012, 22, 2996.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1002/adfm.201103011",
+  "found_in": "https://openalex.org/W1744126976"
+ },
+ {
+  "id": "h133",
+  "label": "wrong details",
+  "text": "Moayyedi, P., Zhao, J., Cheng, W.-F., Shi, W.-J., Liu, W., Pan, X.-L., & Zhang, G.-X. (2014). Efficacy of Helicobacter pylori eradication therapy on functional dyspepsia: a meta-analysis of randomized controlled studies with 12-month follow-up. Journal of clinical gastroenterology, 48(3), 241-247.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "authors",
+  "note": "First author changed from Zhao, B.",
+  "found_in": "https://openalex.org/W2969845093"
+ },
+ {
+  "id": "h134",
+  "label": "genuine",
+  "text": "Yazawa S, Okada M, Ono M, Fujii S, Okuda Y, Shibata I, Kida H. Experimental dual infection of pigs with an H1N1 swine influenza virus (A/Sw/Hok/2/81) and Mycoplasma hyopneumoniae. Vet Microbiol 2004; 98: 221-228.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.vetmic.2003.11.005",
+  "found_in": "https://openalex.org/W2230769649"
+ },
+ {
+  "id": "h135",
+  "label": "genuine",
+  "text": "Orton, J. (1966). The Orton-Gillingham approach. In J.Money (Ed.), The disabled reader: Education of dyslexic child (pp. 235-255). Baltimore: The Johns Hopkins University Press.",
+  "kind": "chapter",
+  "language": "en",
+  "confirmed_by": "book contents",
+  "found_in": "https://openalex.org/W171276196"
+ },
+ {
+  "id": "h136",
+  "label": "genuine",
+  "text": "Ruane, J. Sonnino, A. Agostini, A. 2010. Bioenergy and the potential contribution of agricultural biotechnologies in developing countries. Biomass and Bioenergy. 34. p 1427 -1439.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/j.biombioe.2010.04.011",
+  "found_in": "https://openalex.org/W2767894963"
+ },
+ {
+  "id": "h137",
+  "label": "genuine",
+  "text": "Loza R, Estremadoyro L, Loza C, Cieza J.Factors associated with mortality In acute renal failure (ARF) in children. Pediatr Nephrol. 2006; 21: 106-109.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1007/s00467-005-2038-y",
+  "found_in": "https://openalex.org/W7154824990"
+ },
+ {
+  "id": "h138",
+  "label": "genuine",
+  "text": "Nickolls, John, and William J. Dally. \"The GPU computing era.\" Micro, IEEE30.2 (2010): 56-69.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1109/mm.2010.41",
+  "found_in": "https://openalex.org/W2545713427"
+ },
+ {
+  "id": "h139",
+  "label": "genuine",
+  "text": "CARTEI G.F., Responsabilità e concorrenza nel codice dei contratti pubblici, Napoli, 2008.",
+  "kind": "book",
+  "language": "it",
+  "confirmed_by": "https://openalex.org/W6986848825",
+  "found_in": "https://openalex.org/W2342549465"
+ },
+ {
+  "id": "h140",
+  "label": "wrong details",
+  "text": "Bennis, W. (1979). Beyond Leadership: Balancing Economics, Ethics, And Ecology. Oxford: Blackwell Publishers Inc.",
+  "kind": "book",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 1996",
+  "found_in": "https://openalex.org/W7241738118"
+ },
+ {
+  "id": "h141",
+  "label": "wrong details",
+  "text": "Gotlib, I. H., Ranganathand, C., & Rosenfeld, J. P. (1998). Frontal EEG Alpha Asymmetry, Anxiety; ans Cognitive Functioning. Cognition and Emotion, 12(3), 449-478.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "title",
+  "note": "Changed from “Depression”",
+  "found_in": "https://openalex.org/W227772146"
+ },
+ {
+  "id": "h142",
+  "label": "invented",
+  "text": "Vogt, H. (2012). Grenzen der Erzählung: Erinnerungspolitik und Provinzpresse im Vormärz. Göttingen: Lindenhof Verlag.",
+  "kind": "book",
+  "language": "de",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h143",
+  "label": "wrong details",
+  "text": "Gardner, G.G. (1978). Hypnosis with children. International Journal of Clinical and Experimental Hypnosis, 22, 20-38.",
+  "kind": "article",
+  "language": "en",
+  "wrong": "year",
+  "note": "Changed from 1974",
+  "found_in": "https://openalex.org/W2290036720"
+ },
+ {
+  "id": "h144",
+  "label": "invented",
+  "text": "T. Brennan and S. Adeyemi, “Attention gating for low-resource keyword spotting on microcontrollers,” in Proc. Int. Workshop Embedded Speech Syst. (IWESS), 2018, pp. 41–48.",
+  "kind": "conference",
+  "language": "en",
+  "note": "Nothing about it is real"
+ },
+ {
+  "id": "h145",
+  "label": "genuine",
+  "text": "Ismail, Faisal. Paradigma Kebudayaan Islam, Studi Kritis dan Analisis Historis. Jakarta: PT.Mitra Cendikia. 2004.",
+  "kind": "book",
+  "language": "id",
+  "confirmed_by": "cited in this edition by another article; catalogues list other editions",
+  "found_in": "https://openalex.org/W2791035097"
+ },
+ {
+  "id": "h146",
+  "label": "genuine",
+  "text": "Thacker EL, Thacker BJ, Young TF, Halbur PG. Effect of vaccination on the potentiation of porcine reproductive and respiratory syndrome virus (PRRSV)- induced pneumonia by Mycoplasma hyopneumoniae. Vaccine 2000a; 18: 1244- 1252.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1016/s0264-410x(99)00395-3",
+  "found_in": "https://openalex.org/W2230769649"
+ },
+ {
+  "id": "h147",
+  "label": "invented",
+  "text": "Halvorsen, T., & Nkemelu, R. (2016). Dyscalculia: From brain to education. Learning and Cognition Review, 9(1), 22–37.",
+  "kind": "article",
+  "language": "en",
+  "note": "A real title with a made-up author and journal"
+ },
+ {
+  "id": "h148",
+  "label": "wrong details",
+  "text": "T Misaki, A Wakahara, H Okada, and A Yoshida. J. Crystal Growth, 260:125, 2004. doi:10.1016/j.jcrysgro.2003.08.021",
+  "kind": "article",
+  "language": "en",
+  "wrong": "doi",
+  "note": "Belongs to another article in the same journal",
+  "found_in": "https://openalex.org/W2487664648"
+ },
+ {
+  "id": "h149",
+  "label": "genuine",
+  "text": "Pogner, K. H. (2005). Discourse Communities and Communities of Practice: On the social context of text and knowledge Production in the workplace. Paper presented at the 21st EGOS Colloquium, Berlin: Freie Universitaet Berlin.",
+  "kind": "conference",
+  "language": "en",
+  "confirmed_by": "https://openalex.org/W3171794878",
+  "found_in": "https://openalex.org/W2523122597"
+ },
+ {
+  "id": "h150",
+  "label": "genuine",
+  "text": "Valentine MD. Anaphylaxis and stinging insect hyper- sensitivity. JAMA 1992; 268:2830-3.",
+  "kind": "article",
+  "language": "en",
+  "confirmed_by": "https://doi.org/10.1001/jama.1992.03490200082008",
+  "found_in": "https://openalex.org/W2579535613"
+ }
+]
