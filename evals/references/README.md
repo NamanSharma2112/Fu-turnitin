@@ -27,7 +27,7 @@ The run fails if a target is missed, or if a score is more than 2 points below t
 
 The first run, on 28 December 2026, live and without any keys.
 
-The engine hasn't been tuned on this set since. Later changes came from other references: names written without a capital, arXiv numbers, the year of software, and which work is shown as the closest one. On the recorded answers, the scores are the same as before. This set has no arXiv numbers in it, so it says nothing about those.
+The engine hasn't been tuned on this set since. Later changes came from other references: names written without a capital or with an umlaut, notes about spelling, arXiv numbers, the year of software, and which work is shown as the closest one. On the recorded answers, the scores are the same as before. This set has no arXiv numbers in it, so it says nothing about those.
 
 | | Verified | Details differ | Couldn't verify |
 |---|---|---|---|
