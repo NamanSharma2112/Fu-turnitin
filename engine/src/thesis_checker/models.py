@@ -18,6 +18,7 @@ class RefType(StrEnum):
     REPORT = "report"
     PREPRINT = "preprint"
     DATASET = "dataset"
+    SOFTWARE = "software"
     WEB = "web"
     OTHER = "other"
 
@@ -68,6 +69,7 @@ class Record(BaseModel):
     last_page: str | None = None
     type: RefType = RefType.OTHER
     doi: str | None = None
+    other_dois: list[str] = Field(default=[], description="Such as the preprint's, for an article that has appeared")
     url: str | None = None
     retracted: bool = False
 
@@ -92,9 +94,12 @@ STATUS_LABELS = {
 class Difference(BaseModel):
     """One detail where the reference and the database disagree."""
 
-    field: Literal["title", "authors", "year", "doi"]
+    field: Literal["title", "authors", "year", "doi", "arxiv"]
     printed: str
     found: str
+    belongs_to: Record | None = Field(
+        default=None, description="The other work that the printed DOI or arXiv number leads to"
+    )
 
 
 class ReferenceResult(BaseModel):
@@ -107,9 +112,6 @@ class ReferenceResult(BaseModel):
     differences: list[Difference] = []
     notes: list[str] = []
     searched: list[str] = Field(default=[], description="The databases that were asked about it and answered")
-    doi_points_to: Record | None = Field(
-        default=None, description="The work the printed DOI really belongs to, when it isn't this one"
-    )
 
 
 class Citation(BaseModel):

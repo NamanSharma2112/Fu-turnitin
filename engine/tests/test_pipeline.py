@@ -17,6 +17,8 @@ RESNET = Work("Deep Residual Learning for Image Recognition", [("Kaiming", "He")
 WITHDRAWN = Work("Ileal lymphoid nodular hyperplasia in children", [("Andrew", "Wakefield")], 1998, doi="10.1016/s0140-6736(97)11096-0",
                  venue="The Lancet", volume="351", pages="637-641", retracted=True)  # fmt: skip
 WORKS = [PROSPECT, RESNET, WITHDRAWN]
+APPEARED = Work("Strictly anomaly mediated supersymmetry breaking", [("Mark", "Hindmarsh"), ("D. R. Timothy", "Jones")], 2013,
+                doi="10.1103/physrevd.87.075022", arxiv="1203.6838", venue="Physical Review D", volume="87")  # fmt: skip
 
 GOOD = "Kahneman, D., & Tversky, A. (1979). Prospect theory: An analysis of decision under risk. Econometrica, 47(2), 263–291."
 MADE_UP = "Okonkwo, S., & Varga, P. (2021). Adaptive reference integrity scoring for doctoral manuscripts. Journal of Scholarly Assurance, 12, 44–61."
@@ -60,6 +62,18 @@ class TestResults:
         (result,) = await check(FakeServices(WORKS), text)
         assert result.status is Status.UNVERIFIED
         assert result.closest is not None and result.closest.doi == RESNET.doi
+
+    async def test_a_short_title_by_the_same_author_is_shown(self) -> None:
+        essay = Work("How to be a Moral Realist", [("R. N.", "Boyd")], 2002)
+        text = (
+            "Boyd R (1988) How to be a moral realist. In: Sayre-McCord G (ed) Moral realism. Cornell University Press."
+        )
+        (result,) = await check(FakeServices([essay]), text)
+        assert result.status is Status.UNVERIFIED
+        assert result.closest is not None and result.closest.title == essay.title
+        other = Work("How to be a Moral Realist", [("Ann", "Okafor")], 2002)
+        (result,) = await check(FakeServices([other]), text)
+        assert result.closest is None
 
     async def test_a_retracted_paper(self) -> None:
         text = "Wakefield, A. (1998). Ileal lymphoid nodular hyperplasia in children. The Lancet, 351, 637–641."
@@ -173,6 +187,51 @@ class TestDois:
         (result,) = await check(services, "Vaswani, A. Attention is all you need. arXiv:1706.03762 (2017).")
         assert result.status is Status.VERIFIED
         assert len(services.requests) == 1
+
+    @pytest.mark.parametrize(
+        "text",
+        [
+            "M. Hindmarsh and D. R. T. Jones, arXiv:1203.6838 [hep-ph];",
+            "Hindmarsh, M., & Jones, D. (2012). Strictly anomaly mediated supersymmetry breaking. arXiv:1203.6838.",
+        ],
+    )
+    async def test_a_preprint_that_has_since_appeared(self, text: str) -> None:
+        """OpenAlex then lists it under the journal's DOI."""
+        services = FakeServices([APPEARED])
+        (result,) = await check(services, text)
+        assert result.status is Status.VERIFIED and result.differences == []
+        assert {r.url.host for r in services.requests} == {OPENALEX} and len(services.requests) == 2
+
+    async def test_a_preprint_that_changed_its_title_when_it_appeared(self) -> None:
+        old = Work("Supersymmetry broken by anomalies alone", APPEARED.authors, 2012, doi="10.48550/arxiv.1203.6838",
+                   type="Preprint", held_by=(DATACITE,))  # fmt: skip
+        text = "Hindmarsh, M., & Jones, D. (2012). Supersymmetry broken by anomalies alone. arXiv:1203.6838."
+        (result,) = await check(FakeServices([APPEARED, old]), text)
+        assert result.status is Status.VERIFIED and result.differences == []
+
+    async def test_an_arxiv_number_that_belongs_to_another_paper(self) -> None:
+        (result,) = await check(FakeServices([*WORKS, APPEARED]), f"{MADE_UP} arXiv:1203.6838")
+        assert result.status is Status.UNVERIFIED
+        (wrong,) = result.differences
+        assert (wrong.field, wrong.printed) == ("arxiv", "1203.6838")
+        assert "Strictly anomaly" in wrong.found and wrong.belongs_to and wrong.belongs_to.doi == APPEARED.doi
+
+    async def test_an_arxiv_number_that_does_not_exist(self) -> None:
+        (result,) = await check(FakeServices(WORKS), f"{GOOD} arXiv:9999.99999")
+        assert result.status is Status.DIFFERS
+        assert [(d.field, d.found) for d in result.differences] == [("arxiv", "arXiv has no such number")]
+
+    async def test_a_doi_and_an_arxiv_number_are_judged_separately(self) -> None:
+        text = f"{GOOD} https://doi.org/10.9999/made.up arXiv:1203.6838"
+        (result,) = await check(FakeServices([*WORKS, APPEARED]), text)
+        assert [d.field for d in result.differences] == ["doi", "arxiv"]
+
+    async def test_a_number_that_nobody_could_look_up_is_not_called_missing(self) -> None:
+        """Only DataCite has some of them, so without its answer the check isn't finished."""
+        services = FakeServices(WORKS, registered={"10.5281/zenodo.7"}, broken={DATACITE: broken()})  # type: ignore[dict-item]
+        asked, not_asked = await check(services, f"{MADE_UP} doi:10.5281/zenodo.7", MADE_UP)
+        assert asked.status is Status.NOT_CHECKED and any("DataCite" in note for note in asked.notes)
+        assert not_asked.status is Status.UNVERIFIED
 
 
 class TestServicesDown:

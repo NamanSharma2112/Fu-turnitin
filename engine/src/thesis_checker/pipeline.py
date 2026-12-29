@@ -27,7 +27,6 @@ import httpx
 from .compare import Printed, Verdict, compare
 from .guess import guess_title
 from .models import Difference, Record, Reference, ReferenceResult, Status
-from .names import Names
 from .place import find_places
 from .printed import canonical_words, content
 from .services import Crossref, DataCite, DoiRegistry, OpenAlex, ServiceDown
@@ -58,8 +57,8 @@ class _Case:
     verdicts: list[Verdict] = field(default_factory=list)
     searched: list[str] = field(default_factory=list)  # services that answered
     silent: dict[str, str] = field(default_factory=dict)  # services that didn't, and why
-    doi_owner: Record | None = None  # the work the printed DOI belongs to, if it's another one
-    doi_unregistered: bool = False
+    wrong_numbers: dict[str, Difference] = field(default_factory=dict)  # by DOI, which arXiv numbers have too
+    unanswered: bool = False  # a number would have settled the matter, but a database that may have it was down
 
     @property
     def reference(self) -> Reference:
@@ -83,13 +82,18 @@ class _Case:
     @property
     def closest(self) -> Verdict | None:
         """The nearest record: the same title, or else a similar one by the same author."""
-        same = [v for v in self.verdicts if v.title.verdict is Title.SAME and not v.title.generic]
-        similar = [
-            v
-            for v in self.verdicts
-            if v.title.verdict is Title.SIMILAR and v.names.verdict in (Names.SAME, Names.PARTLY)
-        ]
-        return max(same or similar, key=lambda v: (v.names.verdict.value, v.year.value), default=None)
+        near = [v for v in self.verdicts if v.close]
+        return max(
+            near, key=lambda v: (v.title.verdict is Title.SAME, v.names.verdict.value, v.year.value), default=None
+        )
+
+    def wrong_number(self, doi: str, problem: str, owner: Record | None = None) -> None:
+        reference = self.reference
+        if doi == reference.doi:
+            wrong = Difference(field="doi", printed=doi, found=problem, belongs_to=owner)
+        else:
+            wrong = Difference(field="arxiv", printed=reference.arxiv or "", found=problem, belongs_to=owner)
+        self.wrong_numbers[doi] = wrong
 
     def weigh(self, records: Iterable[Record]) -> None:
         words = {t.word for t in self.printed.tokens} | set(self.printed.words)
@@ -143,10 +147,12 @@ class _Check:
         for case in self.cases:
             for doi in case.printed.dois:
                 dois.setdefault(doi, []).append(case)
-        known = await _ask([], self.openalex.name, self.openalex.by_doi(list(dois)))
-        self._weigh_doi_owners(dois, known or {})
+        known = await _ask([], self.openalex.name, self.openalex.by_doi(list(dois))) or {}
+        self._weigh_doi_owners(dois, known)
         self._report()
-        missing = {doi: cases for doi, cases in dois.items() if doi not in (known or {})}
+        # A preprint may have changed its title when it appeared, and then only DataCite has the old one.
+        unsure = {doi: cases for doi, cases in dois.items() if doi not in known or known[doi].doi != doi}
+        missing = {doi: left for doi, cases in unsure.items() if (left := [c for c in cases if not c.settled])}
         await asyncio.gather(self._look_up_missing_dois(missing), self._ask_openalex())
         await self._ask_crossref_about_matches(self.open)
         await self._search_one_by_one([c for c in self.open if not c.found])
@@ -176,23 +182,33 @@ class _Check:
             for case in dois.get(doi, []):
                 verdict = compare(case.printed, record)
                 case.verdicts.append(verdict)
-                if doi == case.reference.doi and not verdict.same_work:
-                    case.doi_owner = record
+                if verdict.same_work:
+                    case.wrong_numbers.pop(doi, None)
+                else:
+                    case.wrong_number(doi, f"Belongs to “{record.title}”", record)
 
     async def _look_up_missing_dois(self, dois: dict[str, list[_Case]]) -> None:
-        """DOIs that OpenAlex doesn't have. If no database does, doi.org says whether they exist at all."""
+        """DOIs that OpenAlex doesn't have as such. If no database does, doi.org says whether they exist at all."""
         if not dois:
             return
+        asked = [case for cases in dois.values() for case in cases]
         crossref, datacite, registered = await asyncio.gather(
-            _ask([], self.crossref.name, self.crossref.by_doi(list(dois))),
-            _ask([], self.datacite.name, self.datacite.by_doi(list(dois))),
+            _ask(asked, self.crossref.name, self.crossref.by_doi(list(dois))),
+            _ask(asked, self.datacite.name, self.datacite.by_doi(list(dois))),
             _ask([], self.registry.name, asyncio.gather(*(self.registry.is_registered(d) for d in dois))),
         )
         found = (datacite or {}) | (crossref or {})
         self._weigh_doi_owners(dois, found)
-        for (doi, cases), exists in zip(dois.items(), registered or [], strict=False):
-            for case in cases:
-                case.doi_unregistered = not exists and doi not in found and doi == case.reference.doi
+        exists = dict(zip(dois, registered or [], strict=False))
+        for doi in dois.keys() - found.keys():
+            for case in dois[doi]:
+                if doi in case.wrong_numbers:
+                    continue  # OpenAlex knows whose it is
+                if not exists.get(doi, True):
+                    is_doi = doi == case.reference.doi
+                    case.wrong_number(doi, "This DOI isn't registered" if is_doi else "arXiv has no such number")
+                elif crossref is None or datacite is None:
+                    case.unanswered = True
 
     async def _check_lists(self, cases: list[_Case]) -> None:
         """OpenAlex's own reference check, which needs a key."""
@@ -342,29 +358,22 @@ def _search_text(reference: Reference) -> str:
 
 def _result(case: _Case) -> ReferenceResult:
     best, reference = case.best, case.reference
-    result = ReferenceResult(
-        reference=reference, status=Status.UNVERIFIED, searched=case.searched, doi_points_to=case.doi_owner
-    )
-    wrong_doi: list[Difference] = []
-    if case.doi_unregistered:
-        wrong_doi = [Difference(field="doi", printed=reference.doi or "", found="This DOI isn't registered")]
-    elif case.doi_owner:
-        owner = f"Belongs to “{case.doi_owner.title}”"
-        wrong_doi = [Difference(field="doi", printed=reference.doi or "", found=owner)]
+    result = ReferenceResult(reference=reference, status=Status.UNVERIFIED, searched=case.searched)
+    wrong_numbers = [case.wrong_numbers[doi] for doi in case.printed.dois if doi in case.wrong_numbers]
 
     if best and best.same_work:
         result.match = best.record
-        result.differences = best.differences + wrong_doi
+        result.differences = best.differences + wrong_numbers
         result.notes = best.notes
         result.status = Status.DIFFERS if result.differences else Status.VERIFIED
         if best.record.retracted:
             result.status = Status.RETRACTED
         return result
 
-    result.differences = wrong_doi
+    result.differences = wrong_numbers
     result.closest = case.closest.record if case.closest else None
     result.notes = [f"{service} {reason}." for service, reason in case.silent.items()]
-    if OpenAlex.name in case.silent:
+    if OpenAlex.name in case.silent or case.unanswered:
         # The other two hold far less, so not being found there says little.
         result.status = Status.NOT_CHECKED
     return result

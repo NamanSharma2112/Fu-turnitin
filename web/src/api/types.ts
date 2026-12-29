@@ -44,9 +44,10 @@ export interface Credentials {
 }
 
 export interface Difference {
-  field: "title" | "authors" | "year" | "doi";
+  field: "title" | "authors" | "year" | "doi" | "arxiv";
   printed: string;
   found: string;
+  belongs_to: WorkRecord | null;
 }
 
 export interface ReadDocument {
@@ -130,11 +131,12 @@ export interface WorkRecord {
   last_page: string | null;
   type: RefType;
   doi: string | null;
+  other_dois: string[];
   url: string | null;
   retracted: boolean;
 }
 
-export type RefType = "article" | "book" | "chapter" | "conference" | "thesis" | "report" | "preprint" | "dataset" | "web" | "other";
+export type RefType = "article" | "book" | "chapter" | "conference" | "thesis" | "report" | "preprint" | "dataset" | "software" | "web" | "other";
 
 export interface Reference {
   id: string;
@@ -166,7 +168,6 @@ export interface ResultOut {
   differences: Difference[];
   notes: string[];
   searched: string[];
-  doi_points_to: WorkRecord | null;
   key: string;
   looked_up_at: string;
   checked_by_hand: NoteOut | null;

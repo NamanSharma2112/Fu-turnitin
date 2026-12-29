@@ -15,6 +15,7 @@ _TYPES = {
     "CHAP": RefType.CHAPTER, "ECHAP": RefType.CHAPTER, "CONF": RefType.CONFERENCE, "CPAPER": RefType.CONFERENCE,
     "THES": RefType.THESIS, "RPRT": RefType.REPORT, "GOVDOC": RefType.REPORT, "DATA": RefType.DATASET,
     "ELEC": RefType.WEB, "WEB": RefType.WEB, "BLOG": RefType.WEB, "UNPB": RefType.PREPRINT, "INPR": RefType.PREPRINT,
+    "COMP": RefType.SOFTWARE,
 }  # fmt: skip
 _LINE = re.compile(r"^([A-Z][A-Z0-9])  ?-(?: (.*))?$")
 

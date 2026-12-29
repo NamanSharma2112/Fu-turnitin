@@ -19,7 +19,7 @@ _TYPES = {
     "inreference": RefType.CHAPTER, "inproceedings": RefType.CONFERENCE, "conference": RefType.CONFERENCE,
     "phdthesis": RefType.THESIS, "mastersthesis": RefType.THESIS, "thesis": RefType.THESIS,
     "techreport": RefType.REPORT, "report": RefType.REPORT, "dataset": RefType.DATASET,
-    "online": RefType.WEB, "electronic": RefType.WEB, "www": RefType.WEB,
+    "online": RefType.WEB, "electronic": RefType.WEB, "www": RefType.WEB, "software": RefType.SOFTWARE,
 }  # fmt: skip
 _NOT_REFERENCES = {"comment", "preamble", "string", "set", "xdata", "control"}
 _MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]

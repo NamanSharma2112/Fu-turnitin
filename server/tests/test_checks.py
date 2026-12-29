@@ -44,7 +44,7 @@ async def test_a_whole_check(backstage: Backstage) -> None:
     assert bees["match"]["url"] == "https://doi.org/10.1000/bees"
     assert bees["title"] == "Optic neuropathy after a bee sting"
     assert len(bees["cited_in"]) == 1 and "Stings are dangerous (Maltz, 2000)" in bees["cited_in"][0]
-    assert turtles["differences"] == [{"field": "year", "printed": "2004", "found": "2011"}]
+    assert turtles["differences"] == [{"field": "year", "printed": "2004", "found": "2011", "belongs_to": None}]
     assert {problem["kind"] for problem in report["citation_problems"]} == {"never_cited"}
     [draft] = (await ann.see(f"/api/projects/{project}"))["revisions"]
     assert draft["check"] == done

@@ -27,7 +27,9 @@ def test_rule_1_nothing_here_can_write_text() -> None:
         line.split()[1].split(".")[0] for line in SOURCE.splitlines() if re.match(r"\s*(?:import|from) \w", line)
     }
     assert outside - set(sys.stdlib_module_names) == {"httpx", "lxml", "pydantic", "rapidfuzz"}
-    assert set(re.findall(r"https?://([\w.-]+)", SERVICES)) == {OPENALEX, CROSSREF, DATACITE, REGISTRY}
+    # OpenAlex finds preprints by their address on arXiv, which is never called itself.
+    called = SERVICES.replace('_ARXIV_ADDRESS = "http://arxiv.org/abs/"', "")
+    assert set(re.findall(r"https?://([\w.-]+)", called)) == {OPENALEX, CROSSREF, DATACITE, REGISTRY}
 
 
 def test_rules_2_and_4_no_scores_and_no_percentages() -> None:

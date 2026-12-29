@@ -36,6 +36,22 @@ def test_the_title_is_found_after_names_without_a_capital(names: str) -> None:
     assert guess_title(Reference(id="r1", raw=f"{names}{title}. New York: Routledge.")) == title
 
 
+@pytest.mark.parametrize(
+    ("raw", "title"),
+    [
+        ("M. Hindmarsh and D. R. T. Jones, arXiv:1203.6838 [hep-ph];", ""),
+        ("E. Aprile [XENON1T Collaboration], arXiv:1206.6288 [astro-ph.IM].", ""),
+        ("S. Godfrey, P. Kalyniak, and A. Tomkins, hep-ph/0511335.", ""),
+        ("Capozziello S, Carloni S and Troisi A 2003 Preprint astro-ph/0303041", ""),
+        ("L. Gao, T. Zhu, M. Liu, arXiv preprint arXiv:1604.01908 (2016).", ""),
+        ("A. H. Hoang, hep-ph/0307376 and references therein.", ""),
+        ("M. Jezabek, Top quark physics, Nucl. Phys. 37B (1994) 197 [ hep-ph/9406411 ].", "Top quark physics"),
+    ],
+)
+def test_an_arxiv_number_is_not_a_title(raw: str, title: str) -> None:
+    assert guess_title(Reference(id="r1", raw=raw)) == title
+
+
 def test_plain_keeps_a_lone_less_than_sign() -> None:
     assert plain("Effects at p < 0.05 and q > 2") == "Effects at p < 0.05 and q > 2"
 

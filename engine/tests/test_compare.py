@@ -157,6 +157,29 @@ class TestYears:
         assert not verdict.differences
         assert any("2011" in note and "edition" in note for note in verdict.notes)
 
+    def test_a_preprint_by_number_alone(self) -> None:
+        paper = record(
+            "Optical Analogue of Transparency in Graphene",
+            "Gao, L.",
+            "Zhu, T.",
+            "Li, Y. J.",
+            year=2016,
+            doi="10.48550/arxiv.1604.01908",
+        )
+        verdict = check("L. Gao, T. Zhu, Y. J. Li, arXiv preprint arXiv:1604.01908 (2016).", paper, arxiv="1604.01908")
+        assert verdict.agrees
+        assert verdict.notes == ["No title is printed. This is “Optical Analogue of Transparency in Graphene”."]
+        verdict = check("L. Gao, T. Zhu, Y. J. Li 2015 Preprint arXiv:1604.01908.", paper, arxiv="1604.01908")
+        assert verdict.agrees and not any("Preprint" in note for note in verdict.notes)
+
+    def test_software_has_versions(self) -> None:
+        r = record(
+            "R: A Language and Environment for Statistical Computing", "R Core Team", year=2000, type=RefType.DATASET
+        )
+        verdict = check("R Core Team. 2012. R: a language and environment for statistical computing", r)
+        assert not verdict.differences
+        assert any("2000" in note and "version" in note for note in verdict.notes)
+
     def test_a_year_inside_the_title_is_not_the_date(self) -> None:
         deaths = record(
             "Deaths: Final Data for 2010",

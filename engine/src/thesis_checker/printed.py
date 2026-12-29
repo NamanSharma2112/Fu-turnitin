@@ -70,7 +70,7 @@ class Printed:
         without_pages = _PAGE_RANGE.sub(_drop_pages, self.text)
         self._years = [(int(m.group(1)), m.start()) for m in _YEAR.finditer(without_pages)]
         arxiv = [f"10.48550/arxiv.{reference.arxiv}"] if reference.arxiv else []
-        self.dois = ([reference.doi] if reference.doi else []) + arxiv
+        self.dois = list(dict.fromkeys(([reference.doi] if reference.doi else []) + arxiv))
 
     def years(self, title: tuple[int, int] | None) -> list[int]:
         """The years printed outside the title. Years inside one, as in "Deaths: final data for 2010", don't count."""

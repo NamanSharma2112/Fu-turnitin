@@ -8,9 +8,14 @@ from .models import Reference
 from .printed import content, join_broken_words, separate_years
 from .text import fold, plain
 from .uncapitalised import with_capitals
-from .wordlists import PARTICLES
+from .wordlists import ARXIV_NUMBER, ARXIV_SUBJECT, PARTICLES
 
-_LINK = re.compile(r"(?:https?://|www\.)\S+|\bdoi\s*:?\s*10\.\S+|\barxiv\s*:\s*\S+", re.I)
+_NOT_IN_TITLE = re.compile(  # where to find the work, and who else wrote it
+    r"(?:https?://|www\.)\S+|\bdoi\s*:?\s*10\.\S+|\barxiv\s+preprint\b|\barxiv\s*:\s*\S+"
+    rf"|(?:\bpreprint\s+)?\b{ARXIV_NUMBER}\b|\[\s*{ARXIV_SUBJECT}(?:\.[a-z-]+)?\s*\]"
+    r"|\band references therein\b|[\[(][^\])]{2,60}\bcollaborations?[\])]",
+    re.I,
+)
 _QUOTED = re.compile(  # a quotation inside a sentence isn't the title, and one before a volume number is the journal
     r"(?:^|(?<=[^\w\s])\s*|(?<=\d)\s+)"
     r"(?:[“\"„«]\s*(.{8,300}?)\s*[”\"“»]|[‘'](?=\w)(.{12,300}?)(?<=[\w?!.,])[’'](?!\w))"
@@ -36,9 +41,7 @@ _ENDS = re.compile(
     r"|,\s+(?=(?:[^\W\d_a-z][\w&]*\.?,?\s+){1,8}(?:\(?\d|[Vv]ol|[Nn]o\b|[Nn]r\b|v\.|n\.|[Bb]d))",  # "Land Economics 63"
 )
 _FIRST_STOP = re.compile(r"(?<!\b[A-Z])\.\s+(?=[^\W\d_a-z])")
-_NOT_A_TITLE = re.compile(
-    r"(?:retrieved|available|accessed|disponible|disponível|verfügbar|abgerufen|consulté)\b", re.I
-)
+_WEB_WORDS = re.compile(r"(?:retrieved|available|accessed|disponible|disponível|verfügbar|abgerufen|consulté)\b", re.I)
 _WORD = re.compile(r"[^\W\d_][\w'’-]*")
 _JOINERS = {"and", "und", "et", "al", "y", "e", "en", "och", "og"}
 _COLON = re.compile(r"^.{3,500}?\b(?:[A-Z]{1,3}\.?|al\.?|[Ee]ds?\.?\)?)\s?:\s+")  # "Kuntzer J, Eggle D: The Roche ..."
@@ -48,7 +51,7 @@ _SMALL = {"of", "for", "the", "on", "in", "to", "at", "de", "des", "du", "für",
 def guess_title(reference: Reference) -> str:
     if reference.title:
         return reference.title
-    text = " ".join(separate_years(_LINK.sub(" ", join_broken_words(plain(reference.raw)))).split())
+    text = " ".join(separate_years(_NOT_IN_TITLE.sub(" ", join_broken_words(plain(reference.raw)))).split())
     text = with_capitals(text)
     if (quoted := _QUOTED.search(text)) and len(content(fold(_first(quoted)).split())) >= 2:
         return _first(quoted).strip(" ,.;")
@@ -56,7 +59,7 @@ def guess_title(reference: Reference) -> str:
     if start is not None:
         end = _ENDS.search(text, start + 3)
         title = text[start : end.start() if end else None].strip(" ,;:.")
-        if _NOT_A_TITLE.match(title):  # a web page: "World Bank data (2017). Retrieved from ..."
+        if _WEB_WORDS.match(title):  # a web page: "World Bank data (2017). Retrieved from ..."
             title = text[:start].split("(")[0].strip(" ,;:.")
         words = content(fold(title).split())
         if len(words) >= 2 and not all(w.isdigit() for w in words):

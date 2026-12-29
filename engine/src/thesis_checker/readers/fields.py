@@ -8,18 +8,14 @@ from urllib.parse import unquote
 
 from ..models import Person, Reference, RefType
 from ..text import plain, split_name
+from ..wordlists import ARXIV_NUMBER
 
 # Wiley's older ones have angle brackets inside, as in "10.1002/(sici)1097-0258(1998)17:8<873::aid-sim779>3.0.co;2-i".
 _DOI = re.compile(r"\b10\.\d{4,9}/[^\s\"<>{}|\\^`]+(?:<[^\s<>]{3,30}>\d\.\d\.[^\s\"<>{}|\\^`]+)?", re.I)
 # A DOI doesn't end like this. If one does, it was broken at the end of a line, as in "10.4194/1303-2712- v12_4_21".
 _BROKEN = re.compile(r"(?<=[-_/])\s+(?=[^\s\"<>{}|\\^`]*\d)")
-_ARCHIVES = (
-    r"(?:astro-ph|cond-mat|gr-qc|hep-(?:ex|lat|ph|th)|math(?:-ph)?|nlin|nucl-(?:ex|th)|physics|quant-ph|cs|q-bio)"
-)
 _ARXIV = re.compile(
-    r"(?:arxiv\s*:?\s*|arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)(\d{4}\.\d{4,5})"
-    rf"|\b({_ARCHIVES}(?:\.[a-z]{{2}})?/\d{{7}})\b",
-    re.I,
+    rf"(?:arxiv\s*:?\s*|arxiv\.org/(?:abs|pdf)/|10\.48550/arxiv\.)(\d{{4}}\.\d{{4,5}})|\b({ARXIV_NUMBER})\b", re.I
 )
 _YEAR = re.compile(r"(?<!\d)(1[5-9]\d\d|20\d\d)(?!\d)")
 _PRINTED_TWICE = re.compile(r"^(10\.\d{4,9}/)(.+?)(?:https?:.*|\1.*)$", re.I)
@@ -48,7 +44,8 @@ def find_doi(text: str) -> str | None:
 
 def find_arxiv(text: str) -> str | None:
     match = _ARXIV.search(text)
-    return (match.group(1) or match.group(2)).lower() if match else None
+    # The subject class isn't part of the number: math.GT/0309136 is math/0309136.
+    return re.sub(r"\.[a-z]{2}(?=/)", "", (match.group(1) or match.group(2)).lower()) if match else None
 
 
 def find_year(text: str) -> int | None:

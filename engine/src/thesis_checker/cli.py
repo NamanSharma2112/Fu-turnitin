@@ -28,7 +28,7 @@ _MEANING = {
     Status.NOT_CHECKED: "A database didn't answer, so these aren't finished. Run the check again later.",
     Status.VERIFIED: "",
 }
-_FIELDS = {"title": "Title", "authors": "Authors", "year": "Year", "doi": "DOI"}
+_FIELDS = {"title": "Title", "authors": "Authors", "year": "Year", "doi": "DOI", "arxiv": "arXiv number"}
 _PROBLEMS = {
     "not_listed": "Cited in the text but not in the reference list",
     "never_cited": "In the reference list but never cited in the text",

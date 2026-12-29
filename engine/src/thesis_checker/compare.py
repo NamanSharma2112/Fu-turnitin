@@ -67,6 +67,14 @@ class Verdict:
         return self.agrees or (self.same_work and (self.same_pages or self.year is not Year.DIFFERENT))
 
     @property
+    def close(self) -> bool:
+        """Not found to be the same work, but worth a look: the title is the same, or like it and by the same author."""
+        same_author = self.names.verdict in (Names.SAME, Names.PARTLY)
+        if self.title.verdict is Title.SAME and self.title.generic:
+            return same_author and len(content(canonical_words(self.title.printed))) >= 2
+        return self.title.verdict is Title.SAME or (self.title.verdict is Title.SIMILAR and same_author)
+
+    @property
     def rank(self) -> tuple[int, ...]:
         """Higher is a better match. The version whose pages or journal are printed is the one the author means."""
         return (
@@ -94,7 +102,7 @@ def compare(printed: Printed, record: Record) -> Verdict:
         year=_compare_years(printed.years(found), _recorded_years(record, title)),
         same_pages=_same_pages(printed, record, venue),
         same_venue=venue,
-        same_doi=bool(record.doi) and record.doi in printed.dois,
+        same_doi=any(doi in printed.dois for doi in [record.doi, *record.other_dois]),
     )
     verdict.same_work = _is_same_work(verdict, printed)
     if verdict.same_work:
@@ -140,9 +148,9 @@ def _describe(v: Verdict, printed: Printed) -> None:
 
     if v.title.verdict is not Title.SAME:
         shown = v.title.printed if v.title.verdict is Title.SIMILAR else guess_title(printed.reference)
-        if in_another_language(shown or printed.text, record.title):
+        if shown and in_another_language(shown, record.title):
             v.notes.append(f"The database has this title in another language: “{record.title}”.")
-        elif v.title.verdict is Title.SIMILAR or _prints_other_title(printed, v):
+        elif v.title.verdict is Title.SIMILAR or (shown and _prints_other_title(printed, v)):
             differs("title", shown, record.title)
         else:
             v.notes.append(f"No title is printed. This is “{record.title}”.")
@@ -172,8 +180,8 @@ def _describe(v: Verdict, printed: Printed) -> None:
 
 
 def _may_be_another_version(v: Verdict, printed: Printed) -> bool:
-    """Books are reissued, and working papers come out years later. Neither makes the printed year wrong."""
-    reissued = (RefType.BOOK, RefType.CHAPTER, RefType.PREPRINT)
+    """Books are reissued, software has versions, and working papers come out years later. That's no mistake."""
+    reissued = (RefType.BOOK, RefType.CHAPTER, RefType.PREPRINT, RefType.SOFTWARE, RefType.DATASET)
     if v.record.type in reissued or printed.reference.type in reissued:
         return True
     if printed.has_edition or printed.is_early_version:

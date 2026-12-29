@@ -56,10 +56,17 @@ class Work:
     retracted: bool = False
     hidden: bool = False  # OpenAlex only gives these when asked for all it has
     held_by: tuple[str, ...] = (OPENALEX, CROSSREF)
+    arxiv: str | None = None  # its number there, which OpenAlex knows by its address
 
     @property
     def id(self) -> str:
         return f"W{abs(hash((self.title, self.year))) % 10**9}"
+
+    @property
+    def addresses(self) -> list[str]:
+        return ([f"https://doi.org/{self.doi}"] if self.doi else []) + (
+            [f"http://arxiv.org/abs/{self.arxiv}"] if self.arxiv else []
+        )
 
     @property
     def words(self) -> set[str]:
@@ -107,7 +114,7 @@ class FakeServices:
             return self._datacite(request, held)
         if host == REGISTRY:
             doi = unquote(request.url.path.removeprefix("/api/handles/"))
-            known = doi in self.registered or any(w.doi == doi for w in self.works)
+            known = doi in self.registered or any(doi in (w.doi, f"10.48550/arxiv.{w.arxiv}") for w in self.works)
             return httpx.Response(200 if known else 404, json={"responseCode": 1 if known else 100})
         raise AssertionError(f"Nothing should ever be sent to {host}")
 
@@ -123,6 +130,7 @@ class FakeServices:
         tests: dict[str, Callable[[Work, str], bool]] = {
             "openalex_id": lambda w, value: w.id == value,
             "doi": lambda w, value: w.doi == value,
+            "locations.landing_page_url": lambda w, value: value in w.addresses,
             "title.search": lambda w, value: set(value.split()) <= w.words,
             "publication_year": lambda w, value: str(w.year) == value,
             "biblio.volume": lambda w, value: w.volume == value,
@@ -133,7 +141,9 @@ class FakeServices:
         for part in request.url.params["filter"].split(","):
             name, _, options = part.partition(":")
             found = [w for w in found if any(tests[name](w, option) for option in options.split("|"))]
-        return httpx.Response(200, json={"results": [_as_openalex(w) for w in found]})
+        chosen = request.url.params["select"].split(",")
+        works = [{name: value for name, value in _as_openalex(w).items() if name in chosen} for w in found]
+        return httpx.Response(200, json={"results": works})
 
     def _suggestions(self, request: httpx.Request, held: list[Work]) -> httpx.Response:
         """Works with this phrase in their title, the newest first, and never more than ten."""
@@ -185,6 +195,7 @@ def _as_openalex(work: Work) -> dict[str, object]:
         "authorships": [{"author": {"display_name": f"{given} {family}".strip()}} for given, family in work.authors],
         "biblio": {"volume": work.volume, "first_page": first or None, "last_page": last or None},
         "primary_location": {"source": {"display_name": work.venue}, "raw_source_name": work.venue},
+        "locations": [{"landing_page_url": address} for address in work.addresses],
     }
 
 

@@ -32,7 +32,7 @@ _CSL_TYPES = {
     "review": RefType.ARTICLE, "book": RefType.BOOK, "chapter": RefType.CHAPTER, "entry-encyclopedia": RefType.CHAPTER,
     "entry-dictionary": RefType.CHAPTER, "paper-conference": RefType.CONFERENCE, "thesis": RefType.THESIS,
     "report": RefType.REPORT, "article": RefType.PREPRINT, "dataset": RefType.DATASET, "webpage": RefType.WEB,
-    "post": RefType.WEB, "post-weblog": RefType.WEB,
+    "post": RefType.WEB, "post-weblog": RefType.WEB, "software": RefType.SOFTWARE,
 }  # fmt: skip
 _ENDNOTE_TYPES = {
     "journal article": RefType.ARTICLE, "electronic article": RefType.ARTICLE, "newspaper article": RefType.ARTICLE,
@@ -41,6 +41,7 @@ _ENDNOTE_TYPES = {
     "encyclopedia": RefType.CHAPTER, "conference paper": RefType.CONFERENCE,
     "conference proceedings": RefType.CONFERENCE, "thesis": RefType.THESIS, "report": RefType.REPORT,
     "government document": RefType.REPORT, "dataset": RefType.DATASET, "web page": RefType.WEB, "blog": RefType.WEB,
+    "computer program": RefType.SOFTWARE,
 }  # fmt: skip
 _WORD_TYPES = {
     "journalarticle": RefType.ARTICLE, "articleinaperiodical": RefType.ARTICLE, "book": RefType.BOOK,

@@ -1,15 +1,19 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import type { CheckOut, ResultOut, RevisionOut, WorkRecord } from "../api/types.ts";
+import type { CheckOut, Difference, ResultOut, RevisionOut, WorkRecord } from "../api/types.ts";
 import { groupOf, inWords, mark, progressOf } from "./report.ts";
 import { count, date, list, size, times } from "./words.ts";
 
 const raw = "Kahneman, D., & Tversky, A. (1982). Prospect theory. Econometrica, 47(2), 263–291.";
 
+function differs(field: Difference["field"], printed: string, found: string): Difference {
+  return { field, printed, found, belongs_to: null };
+}
+
 test("the details that differ are marked where they stand in the entry", () => {
   const pieces = mark(raw, [
-    { field: "title", printed: "Prospect theory", found: "Prospect Theory: An Analysis" },
-    { field: "year", printed: "1982", found: "1979" },
+    differs("title", "Prospect theory", "Prospect Theory: An Analysis"),
+    differs("year", "1982", "1979"),
   ]);
   assert.deepEqual(
     pieces.filter((piece) => piece.differs).map((piece) => piece.text),
@@ -19,18 +23,15 @@ test("the details that differ are marked where they stand in the entry", () => {
 });
 
 test("a detail that isn’t printed word for word changes nothing", () => {
-  const pieces = mark(raw, [
-    { field: "authors", printed: "Smith", found: "Kahneman" },
-    { field: "doi", printed: "", found: "10.2307/1914185" },
-  ]);
+  const pieces = mark(raw, [differs("authors", "Smith", "Kahneman"), differs("doi", "", "10.2307/1914185")]);
   assert.deepEqual(pieces, [{ text: raw, differs: false }]);
 });
 
 test("the year in brackets is marked, and a DOI in any case", () => {
   const entry = "Lee, A. (1968). Paris 1968. https://doi.org/10.1000/ABC";
   const pieces = mark(entry, [
-    { field: "year", printed: "1968", found: "1969" },
-    { field: "doi", printed: "10.1000/abc", found: "This DOI isn't registered" },
+    differs("year", "1968", "1969"),
+    differs("doi", "10.1000/abc", "This DOI isn't registered"),
   ]);
   assert.deepEqual(pieces, [
     { text: "Lee, A. (", differs: false },
@@ -40,11 +41,18 @@ test("the year in brackets is marked, and a DOI in any case", () => {
   ]);
 });
 
-test("marks that overlap are only made once", () => {
-  const pieces = mark("The year 1982", [
-    { field: "title", printed: "year 1982", found: "" },
-    { field: "year", printed: "1982", found: "1979" },
+test("an arXiv number is marked, however it is written", () => {
+  const pieces = mark("Lee, A. (2012). arXiv:1203.6838 [hep-ph].", [
+    differs("arxiv", "1203.6838", "Belongs to “Another paper”"),
   ]);
+  assert.deepEqual(
+    pieces.filter((piece) => piece.differs).map((piece) => piece.text),
+    ["1203.6838"],
+  );
+});
+
+test("marks that overlap are only made once", () => {
+  const pieces = mark("The year 1982", [differs("title", "year 1982", ""), differs("year", "1982", "1979")]);
   assert.deepEqual(pieces, [
     { text: "The ", differs: false },
     { text: "year 1982", differs: true },

@@ -30,6 +30,7 @@ _OPENALEX = {
     "authorships": {"author": {"display_name": None}, "raw_author_name": None},
     "biblio": {"volume": None, "first_page": None, "last_page": None},
     "primary_location": {"source": {"display_name": None}, "raw_source_name": None},
+    "locations": {"landing_page_url": None},
 }
 _CROSSREF = dict.fromkeys(
     "DOI type title subtitle original-title issued published-print published-online container-title publisher volume "

@@ -13,7 +13,7 @@ from .base import Caller, OnSend, batches, doi_link, is_about_another_work, kind
 _TYPES = {
     "journalarticle": RefType.ARTICLE, "text": RefType.OTHER, "book": RefType.BOOK, "bookchapter": RefType.CHAPTER,
     "conferencepaper": RefType.CONFERENCE, "conferenceproceeding": RefType.CONFERENCE, "dissertation": RefType.THESIS,
-    "report": RefType.REPORT, "preprint": RefType.PREPRINT, "dataset": RefType.DATASET,
+    "report": RefType.REPORT, "preprint": RefType.PREPRINT, "dataset": RefType.DATASET, "software": RefType.SOFTWARE,
 }  # fmt: skip
 
 
@@ -24,10 +24,11 @@ class DataCite:
         self.caller = Caller(self.name, client, per_second=3, at_once=3, timeout=15, on_send=on_send)
 
     async def by_doi(self, dois: list[str]) -> dict[str, Record]:
+        """One question for them all, and nobody else can answer it, so it's worth a longer wait than a search."""
         found: dict[str, Record] = {}
         for batch in batches([d for d in dois if "," not in d], 40):
             params = {"ids": ",".join(batch), "page[size]": len(batch)}
-            found |= {r.doi: r for r in await self._dois(params, "DOI lookup", batch) if r.doi}
+            found |= {r.doi: r for r in await self._dois(params, "DOI lookup", batch, timeout=35) if r.doi}
         return found
 
     async def search(self, title: str) -> list[Record]:
@@ -35,9 +36,15 @@ class DataCite:
         params = {"query": f"titles.title:({title})", "page[size]": 5}
         return await self._dois(params, "Title search", [title])
 
-    async def _dois(self, params: dict[str, Any], purpose: str, content: Any) -> list[Record]:
+    async def _dois(
+        self,
+        params: dict[str, Any],
+        purpose: str,
+        content: Any,
+        timeout: float | None = None,  # noqa: ASYNC109 - passed on to httpx
+    ) -> list[Record]:
         response = await self.caller.request(
-            "GET", "https://api.datacite.org/dois", purpose=purpose, content=content, params=params
+            "GET", "https://api.datacite.org/dois", purpose=purpose, content=content, params=params, timeout=timeout
         )
         items = response.json().get("data") or [] if response else []
         return [record for item in items if (record := to_record(item.get("attributes") or {}))]

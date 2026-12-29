@@ -12,10 +12,13 @@ from ..text import plain, split_name
 from .base import Caller, OnSend, batches, doi_link, is_about_another_work, kind, says_retracted
 
 _SELECT = "id,doi,title,publication_year,type,is_retracted,authorships,biblio,primary_location"
+_ARXIV_DOI = "10.48550/arxiv."
+_ARXIV_ADDRESS = "http://arxiv.org/abs/"
 _TYPES = {
     "article": RefType.ARTICLE, "review": RefType.ARTICLE, "letter": RefType.ARTICLE, "book": RefType.BOOK,
     "book-chapter": RefType.CHAPTER, "reference-entry": RefType.CHAPTER, "conference-paper": RefType.CONFERENCE,
     "dissertation": RefType.THESIS, "report": RefType.REPORT, "preprint": RefType.PREPRINT, "dataset": RefType.DATASET,
+    "software": RefType.SOFTWARE,
 }  # fmt: skip
 _MOST_SUGGESTED = 10  # works in one answer
 _NOT_WORKS = {"book-review", "peer-review", "paratext", "erratum", "retraction", "supplementary-materials", "grant"}
@@ -32,10 +35,17 @@ class OpenAlex:
         self._lists = Caller(self.name, client, per_second=1, at_once=1, timeout=100, on_send=on_send)
 
     async def by_doi(self, dois: list[str]) -> dict[str, Record]:
+        """Preprints that have since appeared are listed under the journal's DOI, so those are found by address."""
         found: dict[str, Record] = {}
         for batch in batches([d for d in dois if "," not in d and "|" not in d], 50):
             params = {"filter": f"doi:{'|'.join(batch)}", "per_page": len(batch)}
             found |= {r.doi: r for _, r in await self._works(params, "DOI lookup", batch) if r.doi}
+        preprints = [d.removeprefix(_ARXIV_DOI) for d in dois if d.startswith(_ARXIV_DOI) and d not in found]
+        for batch in batches(preprints, 50):
+            addresses = "|".join(_ARXIV_ADDRESS + number for number in batch)
+            params = {"filter": f"locations.landing_page_url:{addresses}", "per_page": 100}
+            for _, record in await self._works(params, "arXiv lookup", batch, select=f"{_SELECT},locations"):
+                found |= dict.fromkeys(record.other_dois, record)
         return found
 
     async def suggest(self, phrase: str, years: list[int] | None = None) -> tuple[list[str], bool]:
@@ -99,14 +109,16 @@ class OpenAlex:
                     found[reference.id] = [record] if record else []
         return found
 
-    async def _works(self, params: dict[str, Any], purpose: str, content: Any) -> list[tuple[str, Record]]:
+    async def _works(
+        self, params: dict[str, Any], purpose: str, content: Any, select: str = _SELECT
+    ) -> list[tuple[str, Record]]:
         """Works with their IDs. Without `corpus` OpenAlex leaves out most repositories and many older books."""
         response = await self.caller.request(
             "GET",
             "https://api.openalex.org/works",
             purpose=purpose,
             content=content,
-            params=params | {"corpus": "all", "select": _SELECT},
+            params=params | {"corpus": "all", "select": select},
             headers=self._headers,
         )
         works = response.json().get("results") or [] if response else []
@@ -151,6 +163,11 @@ def to_record(work: dict[str, Any]) -> Record | None:
         last_page=biblio.get("last_page"),
         type=kind(work.get("type"), _TYPES),
         doi=doi,
+        other_dois=[
+            _ARXIV_DOI + address.removeprefix(_ARXIV_ADDRESS).lower()
+            for where in work.get("locations") or []
+            if (address := where.get("landing_page_url") or "").startswith(_ARXIV_ADDRESS)
+        ],
         url=doi_link(doi) or work.get("id"),
         retracted=bool(work.get("is_retracted") or work.get("is_pulled")) or says_retracted(title),
     )

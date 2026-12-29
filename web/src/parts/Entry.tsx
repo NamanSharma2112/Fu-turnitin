@@ -49,19 +49,19 @@ export function Entry({ result, project, onNoted }: Props) {
 }
 
 function Margin({ result }: { result: ResultOut }) {
-  const { status, match, closest, differences, notes, searched, doi_points_to } = result;
+  const { status, match, closest, differences, notes, searched } = result;
   return (
     <div className="margin">
       {differences.length > 0 && (
         <dl>
-          {differences.map(({ field, printed, found }) => (
+          {differences.map(({ field, printed, found, belongs_to }) => (
             <Fragment key={field}>
               <dt>{FIELDS[field]}</dt>
-              {field === "doi" ? (
+              {field === "doi" || field === "arxiv" ? (
                 <dd>
-                  {doi_points_to ? (
+                  {belongs_to ? (
                     <>
-                      Belongs to another work: <Work record={doi_points_to} />
+                      Belongs to another work: <Work record={belongs_to} />
                     </>
                   ) : (
                     found

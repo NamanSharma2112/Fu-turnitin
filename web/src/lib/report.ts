@@ -33,6 +33,7 @@ export const FIELDS: Record<Difference["field"], string> = {
   authors: "Authors",
   year: "Year",
   doi: "DOI",
+  arxiv: "arXiv number",
 };
 
 export function groupOf(result: ResultOut): Group {
