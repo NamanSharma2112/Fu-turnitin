@@ -1,0 +1,95 @@
+# The whole app on one computer. README.md says how to start it.
+
+name: thesis-checker
+
+x-app: &app
+  image: thesis-checker
+  build: .
+  environment:
+    THESIS_DATABASE_URL: postgresql://thesis:${DATABASE_PASSWORD:?Copy .env.example to .env and fill it in}@db/thesis
+    THESIS_PUBLIC_URL: ${THESIS_PUBLIC_URL:-http://localhost:${THESIS_PORT:-8000}}
+    THESIS_CONTACT_EMAIL: ${THESIS_CONTACT_EMAIL:-}
+    THESIS_OPENALEX_KEY: ${THESIS_OPENALEX_KEY:-}
+    FORWARDED_ALLOW_IPS: "*" # only Caddy and this computer itself can reach the server
+  volumes: [files:/data/files]
+  networks: [inside, outside]
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  restart: unless-stopped
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment:
+      POSTGRES_USER: thesis
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Copy .env.example to .env and fill it in}
+    volumes: [database:/var/lib/postgresql/data]
+    networks: [inside]
+    healthcheck:
+      # Over TCP, because Postgres doesn't listen there until it is completely set up.
+      test: [CMD, pg_isready, --host=127.0.0.1, --username=thesis]
+      interval: 10s
+      start_period: 60s
+      start_interval: 1s
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+  migrate:
+    <<: *app
+    command: [thesis-server, migrate]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  server:
+    <<: *app
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    ports: ["127.0.0.1:${THESIS_PORT:-8000}:8000"] # reachable from this computer only
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://localhost:8000/api/health', timeout=4)"]
+      interval: 30s
+      start_period: 60s
+      start_interval: 1s
+
+  worker:
+    <<: *app
+    command: [thesis-server, work]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  # Only on a server that others reach, with COMPOSE_PROFILES=public. Gets the certificate for HTTPS by itself.
+  caddy:
+    image: caddy:2-alpine
+    profiles: [public]
+    environment:
+      THESIS_PUBLIC_URL: ${THESIS_PUBLIC_URL:-}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - certificates:/data
+    networks: [outside]
+    ports: ["80:80", "443:443", "443:443/udp"]
+    depends_on:
+      server: { condition: service_healthy }
+    healthcheck:
+      test: [CMD, wget, --quiet, --spider, "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      start_period: 30s
+      start_interval: 1s
+    read_only: true
+    tmpfs: [/config, /tmp]
+    cap_drop: [ALL]
+    cap_add: [NET_BIND_SERVICE]
+    security_opt: [no-new-privileges:true]
+    restart: unless-stopped
+
+networks:
+  inside: { internal: true } # the database can't reach the internet, and nothing outside can reach it
+  outside:
+
+volumes:
+  database:
+  files:
+  certificates:

@@ -2,16 +2,14 @@ import { defineConfig, devices } from "@playwright/test";
 
 // The whole app with stand-ins for the outside services. Build the pages first: npm run build && npm run e2e
 const port = 8124;
-const onCI = Boolean(process.env.CI);
 
 export default defineConfig({
   testDir: "tests",
   fullyParallel: true,
-  forbidOnly: onCI,
+  forbidOnly: Boolean(process.env.CI),
   reporter: "list",
   use: {
     baseURL: `http://localhost:${port}`,
-    trace: onCI ? "retain-on-failure" : "off",
     launchOptions: { executablePath: process.env.CHROMIUM || undefined },
   },
   projects: [

@@ -1,0 +1,90 @@
+# Nothing here asks an outside database for anything: the answers are recorded, or come from stand-ins.
+
+name: Checks
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  THESIS_TEST_DATABASE_URL: postgresql://postgres@localhost:5432/postgres
+  UV_NO_SYNC: "1" # installed once, by "uv sync"
+  UV_PYTHON: "3.12" # the oldest version the app supports. The image has the newest
+
+jobs:
+  python:
+    name: Engine and server
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - run: pipx install uv==0.11.32 && uv sync --locked --all-packages
+      - name: Style
+        run: uv run ruff check . && uv run ruff format --check .
+      - name: Types
+        run: |
+          uv run mypy engine/src server/src web/api_types.py deploy/try.py
+          MYPYPATH=evals/references uv run mypy evals/references/score.py evals/references/recorded.py
+      - name: Tests
+        run: uv run pytest -n auto
+      - name: Scores on the labelled references
+        run: uv run python evals/references/score.py
+
+  web:
+    name: Web pages
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults: { run: { working-directory: web } }
+    services:
+      db:
+        image: pgvector/pgvector:pg17
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -h 127.0.0.1" --health-interval 2s --health-retries 30
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - uses: actions/setup-node@v6
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - name: Style and types
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - run: npm run build
+      - run: pipx install uv==0.11.32 && uv sync --locked --all-packages
+      - run: npx playwright install --with-deps --only-shell chromium
+      - name: Browser tests
+        run: npm run e2e
+
+  containers:
+    name: Containers
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false }
+      - run: python3 deploy/try.py
+
+  secrets:
+    name: No secrets in the repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with: { persist-credentials: false, fetch-depth: 0 }
+      - run: docker run --rm -v "$PWD:/repo:ro" zricethezav/gitleaks:v8.30.1 git /repo --no-banner --redact

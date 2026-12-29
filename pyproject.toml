@@ -25,6 +25,7 @@ ignore = [
 
 [tool.ruff.lint.per-file-ignores]
 "**/tests/**" = ["S", "E501", "ASYNC110"]
+"deploy/**" = ["S"]
 "evals/**" = ["S", "E501"]
 "server/src/thesis_server/migrations/versions/**" = ["E501"]
 

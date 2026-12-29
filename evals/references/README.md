@@ -25,7 +25,7 @@ The run fails if a target is missed, or if a score is more than 2 points below t
 
 ## Results
 
-The first run, on 28 December 2026, live and without any keys. Nothing was changed after seeing it.
+The first run, on 28 December 2026, live and without any keys. The engine hasn't been tuned on this set since.
 
 | | Verified | Details differ | Couldn't verify |
 |---|---|---|---|
@@ -35,7 +35,7 @@ The first run, on 28 December 2026, live and without any keys. Nothing was chang
 
 Both targets are met. The run took 153 seconds and used $0.0164 of OpenAlex's free $0.10 a day.
 
-- **The 3 wrong details that were verified** each came with a note, such as "The database gives 1985". The tool treats a year that is one off, or an older edition of a book, as something to check and not as an error.
+- **The 3 wrong details that were verified:** two are books with a wrong year. The report says so in a note, such as "The database gives 1985", because a year that is one off, or another edition of a book, often isn't a mistake. The third is an article in two parts, cited with the subtitle of the wrong part. The database has no subtitle for it, so the report doesn't mention the mistake.
 - **The 19 genuine ones it couldn't verify** are mostly books, book chapters, reports, web pages and theses that none of the databases hold. DataCite stopped answering during the run, which may have cost a few.
 - **The 2 false alarms** were a paper mistaken for another one with nearly the same title, and a chapter cited under the title of its book.
 

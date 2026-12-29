@@ -1,0 +1,3 @@
+{$THESIS_PUBLIC_URL} {
+	reverse_proxy server:8000
+}
