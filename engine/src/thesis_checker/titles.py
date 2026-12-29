@@ -241,9 +241,9 @@ def edits(printed: list[str], recorded: list[str]) -> list[_Edit]:
 def _same_words(a: list[str], b: list[str]) -> bool:
     for left, right in ((a, b), (content(a), content(b))):
         # "BRAF V600E" and "BRAFV600E", "in-stability" and "instability"
-        if "".join(left) == "".join(right) or (len(left) == len(right) and all(map(_same_word, left, right))):
+        if "".join(left) == "".join(right) or (len(left) == len(right) and all(map(same_word, left, right))):
             return True
-        if left and right and _same_word("".join(left), "".join(right)):
+        if left and right and same_word("".join(left), "".join(right)):
             return True
         extra = left or right
         if not (left and right) and all(re.fullmatch(r"1[5-9]\d\d|20\d\d", w) for w in extra):
@@ -251,7 +251,7 @@ def _same_words(a: list[str], b: list[str]) -> bool:
     return False
 
 
-def _same_word(a: str, b: str) -> bool:
+def same_word(a: str, b: str) -> bool:
     """The same word in another spelling, with a typo, or in the plural."""
     if a == b or {a, b} == {"i", "1"}:
         return True

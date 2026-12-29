@@ -17,6 +17,7 @@ from .guess import guess_title
 from .models import Difference, Record, RefType
 from .names import Names, NamesMatch, match_names, name_list
 from .printed import Printed, canonical_words, content
+from .spelling import title_slips
 from .text import fold
 from .titles import Title, TitleMatch, in_another_language, match_title
 from .wordlists import STOPWORDS
@@ -167,6 +168,10 @@ def _describe(v: Verdict, printed: Printed) -> None:
         v.notes.append(
             f"The database lists {len(record.authors)} authors. The reference leaves out {v.names.left_out}."
         )
+
+    in_title = title_slips(v.title.printed, record) if v.title.verdict is Title.SAME else []
+    for own_word, their_word in [*v.names.slips, *in_title]:
+        v.notes.append(f"Check the spelling of “{own_word}”. The database has “{their_word}”.")
 
     if v.year in (Year.CLOSE, Year.DIFFERENT):
         own = min(printed.years(v.title.span), key=lambda y: min(abs(y - r) for r in record.years))

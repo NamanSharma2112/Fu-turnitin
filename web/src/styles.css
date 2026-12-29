@@ -302,11 +302,11 @@ dialog > * + * {
 
 .cover-strip nav a {
   padding: 0.6rem 0;
-  border-bottom: 3px solid transparent;
+  border-block: 3px solid transparent;
 }
 
 .cover-strip nav a.active {
-  border-color: var(--foil);
+  border-bottom-color: var(--foil);
 }
 
 .brand {

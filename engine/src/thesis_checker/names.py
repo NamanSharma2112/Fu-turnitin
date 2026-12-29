@@ -45,6 +45,7 @@ class NamesMatch:
     strangers: list[str] = field(default_factory=list)  # printed names the record doesn't have
     left_out: int = 0  # recorded authors the reference doesn't mention
     printed: set[str] = field(default_factory=set)  # every word taken for part of a name
+    slips: list[tuple[str, str]] = field(default_factory=list)  # spelled differently: as printed, as recorded
 
 
 @dataclass
@@ -89,8 +90,23 @@ def match_names(printed: Printed, record: Record, title: tuple[int, int] | None)
     # recorded are printed, the others are only mentioned in a note.
     complete = bool(record.doi) and record.type in (RefType.ARTICLE, RefType.CONFERENCE)
     if not strangers or len(people) == 1 or (matched >= len(authors) and not complete):
-        return NamesMatch(Names.SAME, strangers, left_out, words)
+        slips = [
+            slip
+            for group, owner in zip(groups, owners, strict=True)
+            if owner is not None and (slip := _slip(group, authors[owner], theirs))
+        ]
+        return NamesMatch(Names.SAME, strangers, left_out, words, slips)
     return NamesMatch(Names.PARTLY, strangers, left_out, words)
+
+
+def _slip(group: _Group, author: Person, theirs: list[set[str]]) -> tuple[str, str] | None:
+    """A name that was recognised although it's spelled differently."""
+    words = {*group.words, "".join(group.words)}
+    known = family_keys(author)
+    if any(words & keys for keys in theirs) or not any(same_name(key, word) for key in known for word in words):
+        return None  # nothing is wrong with it, or it was recognised by something else, such as an acronym
+    in_full = " " in group.shown and " " not in author.family
+    return group.shown, str(author) if in_full else author.family
 
 
 def _owner(group: _Group, authors: list[Person], theirs: list[set[str]], *, alone: bool = True) -> int | None:

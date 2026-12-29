@@ -115,7 +115,7 @@ OpenAlex also has a reference check of its own, 100 per call, but only for those
 
 | Result | Meaning |
 |---|---|
-| Verified | Found, and the details agree |
+| Verified | Found, and the details agree. A note points out small slips, such as a misspelt name |
 | Details differ | Found, but the title, authors, year, DOI or arXiv number don't match. Shows which |
 | Couldn't verify | Not found in any database. Check by hand |
 | Retracted or withdrawn | Found, but pulled from the record |

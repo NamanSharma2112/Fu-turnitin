@@ -4,7 +4,7 @@ from .models import CheckReport, Document, Reference, ReferenceResult, Status
 from .pipeline import Settings, check_references
 from .readers import UnreadableFile, read
 
-__version__ = "0.2.1"
+__version__ = "0.2.2"
 __all__ = [
     "CheckReport",
     "Document",

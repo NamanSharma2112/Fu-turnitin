@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import type { CheckOut, Difference, ResultOut, RevisionOut, WorkRecord } from "../api/types.ts";
-import { groupOf, inWords, mark, progressOf } from "./report.ts";
+import { groupOf, inWords, mark, notedFirst, progressOf } from "./report.ts";
 import { count, date, list, size, times } from "./words.ts";
 
 const raw = "Kahneman, D., & Tversky, A. (1982). Prospect theory. Econometrica, 47(2), 263–291.";
@@ -48,6 +48,18 @@ test("an arXiv number is marked, however it is written", () => {
   assert.deepEqual(
     pieces.filter((piece) => piece.differs).map((piece) => piece.text),
     ["1203.6838"],
+  );
+});
+
+test("verified references with a note come first, and otherwise keep their order", () => {
+  const results = [["a"], ["b", "A note"], ["c"], ["d", "Another"]].map(
+    ([key, ...notes]) => ({ key, notes }) as ResultOut,
+  );
+  const { entries, noted } = notedFirst(results);
+  assert.equal(noted, 2);
+  assert.deepEqual(
+    entries.map(({ key }) => key),
+    ["b", "d", "a", "c"],
   );
 });
 

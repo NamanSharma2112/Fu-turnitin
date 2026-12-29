@@ -40,6 +40,12 @@ export function groupOf(result: ResultOut): Group {
   return result.status !== "verified" && result.checked_by_hand ? "by_hand" : result.status;
 }
 
+/** A note on a verified reference is easy to miss among a hundred others, so those with one come first. */
+export function notedFirst(results: ResultOut[]): { entries: ResultOut[]; noted: number } {
+  const noted = results.filter(({ notes }) => notes.length > 0);
+  return { entries: [...noted, ...results.filter(({ notes }) => !notes.length)], noted: noted.length };
+}
+
 /** One line about how far a draft is, for the list of projects. */
 export function progressOf(draft: RevisionOut | null): string {
   if (!draft) return "No file yet";

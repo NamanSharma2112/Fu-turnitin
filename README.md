@@ -6,7 +6,7 @@ It also finds works that are cited but not listed, listed but never cited, or li
 
 | Result | What it means |
 |---|---|
-| Verified | The work exists, and the details agree |
+| Verified | The work exists, and the details agree. A note points out small slips, such as a misspelt name |
 | Details differ | The work exists, but its title, authors, year or DOI don't match. The report shows which |
 | Couldn't verify | None of the databases has it. Look for it yourself, and note what you found |
 | Retracted or withdrawn | The work exists, but it was pulled from the record |

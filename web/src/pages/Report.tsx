@@ -1,6 +1,6 @@
 import { type ReactNode, useRef, useState } from "react";
 import type { ReportOut, ResultOut } from "../api/types.ts";
-import { GROUPS, type Group, groupOf, LABELS, MEANING, TO_DO, type View } from "../lib/report.ts";
+import { GROUPS, type Group, groupOf, LABELS, MEANING, notedFirst, TO_DO, type View } from "../lib/report.ts";
 import { count, date } from "../lib/words.ts";
 import { CitationProblems } from "../parts/CitationProblems.tsx";
 import { Entry } from "../parts/Entry.tsx";
@@ -89,7 +89,8 @@ export function Report({ report, project, onChanged, children }: Props) {
 
       <div ref={list}>
         {shown.map((group) => {
-          const entries = inGroup(group);
+          const { entries, noted } =
+            group === "verified" ? notedFirst(inGroup(group)) : { entries: inGroup(group), noted: 0 };
           if (!entries.length) return null;
           return (
             <section key={group} className="group" aria-labelledby={`group-${group}`}>
@@ -97,7 +98,10 @@ export function Report({ report, project, onChanged, children }: Props) {
                 <Icon of={group} />
                 {LABELS[group]}
               </h3>
-              <p className="measure">{MEANING[group]}</p>
+              <p className="measure">
+                {MEANING[group]}
+                {noted > 0 && ` The first ${noted === 1 ? "one has" : `${noted} have`} a note.`}
+              </p>
               {entries.map((result) => (
                 <Entry
                   key={result.key}
