@@ -14,6 +14,7 @@ from typing import Protocol
 
 from .models import Citation, CitationProblem, Reference, ReferenceResult
 from .text import family_keys, fold, fold_word, same_name, similarity
+from .uncapitalised import family_names
 from .wordlists import PARTICLES
 
 
@@ -74,7 +75,10 @@ def find_citations(blocks: Iterable[TextBlock], references: Sequence[Reference],
     if numbered:
         found = [c for block in blocks for c in _bracketed_numbers(block)]
         return found or [c for block in blocks for c in _raised_numbers(block, len(references))]
-    return [c for block in blocks for c in _author_year(block)]
+    names = {person.family for r in references for person in r.authors}
+    names |= {name for r in references if not r.authors for name in family_names(r.raw).values()}
+    uncapitalised = {fold_word(name) for name in names if name[:1].islower()}
+    return [c for block in blocks for c in _author_year(block, uncapitalised)]
 
 
 def _outside(spans: list[tuple[int, int]], start: int, end: int) -> bool:
@@ -115,11 +119,12 @@ def _raised_numbers(block: TextBlock, count: int) -> list[Citation]:
     return found
 
 
-def _author_year(block: TextBlock) -> list[Citation]:
+def _author_year(block: TextBlock, uncapitalised: set[str]) -> list[Citation]:
+    """Names need a capital, except for those that the list prints without one, such as "hooks" and "boyd"."""
     text = block.text
     found: list[tuple[int, Citation]] = []
     for match in _AFTER_NAME.finditer(text):  # Smith and Jones (2019)
-        names, start = _names_before(text, match.start())
+        names, start = _names_before(text, match.start(), uncapitalised)
         if names and _outside(block.linked, start, match.end()):
             for year in _YEAR.findall(match.group(1)):
                 found.append((start, _citation(text, start, match.end(), names, year)))
@@ -128,7 +133,7 @@ def _author_year(block: TextBlock) -> list[Citation]:
             continue
         at = match.start(1)
         for part in match.group(1).split(";"):
-            names, years = _names_and_years(part)
+            names, years = _names_and_years(part, uncapitalised)
             for year in years:
                 found.append((at, _citation(text, at, at + len(part), names, year)))
             at += len(part) + 1
@@ -140,13 +145,14 @@ def _citation(text: str, start: int, end: int, names: list[str], year: str) -> C
     return Citation(text=printed, context=text_around(text, start, end), names=names, year=year)
 
 
-def _names_before(text: str, end: int) -> tuple[list[str], int]:
+def _names_before(text: str, end: int, uncapitalised: set[str]) -> tuple[list[str], int]:
     """Read backwards from the bracket for as long as the words could be a list of names."""
     begin = max(0, end - 160)
     names: list[str] = []
     start, last, joined = end, end, True
     for match in reversed(list(_WORD.finditer(text, begin, end))):
         word = match.group()
+        name = re.sub(r"['’]s?$", "", word)
         bare = fold_word(word.rstrip("."))
         if text[match.end() : last].strip():
             break
@@ -154,8 +160,10 @@ def _names_before(text: str, end: int) -> tuple[list[str], int]:
             if not names and bare not in ("et", "al"):
                 break
             joined = True
-        elif word[0].isupper() and bare not in _NOT_NAMES and not word.endswith("."):
-            names.append(re.sub(r"['’]s?$", "", word))
+        elif fold_word(name) in uncapitalised or (
+            word[0].isupper() and bare not in _NOT_NAMES and not word.endswith(".")
+        ):
+            names.append(name)
             start, joined = match.start(), False
         elif bare in PARTICLES and names:
             start = match.start()
@@ -167,7 +175,7 @@ def _names_before(text: str, end: int) -> tuple[list[str], int]:
     return names[::-1], start
 
 
-def _names_and_years(part: str) -> tuple[list[str], list[str]]:
+def _names_and_years(part: str, uncapitalised: set[str]) -> tuple[list[str], list[str]]:
     part = _LOCATOR.sub("", _FOR_EXAMPLE.sub(" ", part))
     first = _YEAR.search(part)
     if not first:
@@ -177,7 +185,9 @@ def _names_and_years(part: str) -> tuple[list[str], list[str]]:
         bare = fold_word(word.rstrip("."))
         if word in (",", "&") or bare in _JOINERS or bare in PARTICLES or bare in ("al", "eds", "ed"):
             continue
-        if word[0].isupper() and bare not in _NOT_NAMES:
+        if bare in uncapitalised:
+            names.append(word.rstrip("."))
+        elif word[0].isupper() and bare not in _NOT_NAMES:
             if not re.fullmatch(r"[A-Z]\.?(?:-[A-Z]\.?)?", word):  # an initial
                 names.append(word.rstrip("."))
         elif bare in _NOT_NAMES and word[0].isupper():

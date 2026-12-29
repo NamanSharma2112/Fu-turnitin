@@ -53,6 +53,32 @@ def test_finds_names_and_years(text: str, expected: list[tuple[str, str]]) -> No
 
 
 @pytest.mark.parametrize(
+    ("text", "names"),
+    [
+        ("Teaching is freedom (hooks, 1994, p. 12).", ["hooks"]),
+        ("For hooks (1994), teaching is freedom.", ["hooks"]),
+        ("In hooks’s (1994) view, teaching is freedom.", ["hooks"]),
+        ("As boyd and Ellison (2007) say.", ["boyd", "Ellison"]),
+        ("Sites differ (see boyd & Ellison, 2007).", ["boyd", "Ellison"]),
+        ("Audiences collapse (Marwick & boyd, 2011).", ["Marwick", "boyd"]),
+        ("Beads are old (d’Errico et al., 2005).", ["d’Errico"]),
+        ("The rules of hooks in fishing (section 1994) are strict.", None),
+        ("The rules of fishing (1994) are strict.", None),
+    ],
+)
+def test_names_without_a_capital_count_if_the_list_has_them(text: str, names: list[str] | None) -> None:
+    references = listed(
+        "boyd, d. m., & Ellison, N. B. (2007). Social network sites: Definition, history, and scholarship. JCMC, 13.",
+        "d'Errico, F., Henshilwood, C., Vanhaeren, M., & van Niekerk, K. (2005). Nassarius beads. J. Hum. Evol., 48.",
+        "hooks, bell. Teaching to Transgress: Education as the Practice of Freedom. New York: Routledge, 1994.",
+        "Marwick, A. E., & boyd, d. (2011). I tweet honestly, I tweet passionately. New Media & Society, 13, 114–133.",
+    )
+    found = find_citations([Block(text)], references, numbered=False)
+    assert [c.names for c in found] == ([names] if names else [])
+    assert find_citations([Block(text)], [], numbered=False) == [] or names not in ([["hooks"]], [["d’Errico"]])
+
+
+@pytest.mark.parametrize(
     "text",
     [
         "The war (1914-1918) ended.",

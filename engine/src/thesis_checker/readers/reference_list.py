@@ -7,6 +7,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from ..text import fold
+from ..uncapitalised import starts_with_a_name
 from ..wordlists import PARTICLES
 from .walk import Paragraph
 
@@ -49,6 +50,7 @@ _AUTHOR_PART = re.compile(r"[.,;:]?\s*[(\[]?(?<!\d)(?:1[5-9]\d\d|20\d\d)(?!\d)|[
 _CONTINUES = re.compile(
     r"^(?:https?:|www\.|doi\b|available\b|retrieved\b|accessed\b|pp?\.\s*\d|\d+\s*[-–:(]\s*\d)", re.I
 )
+_FINISHED = re.compile(r"[.)\]\d\"”]$|(?://|www\.)\S+$")  # how a whole reference ends
 _CITES = re.compile(  # "(Barro, 1990)" and the like, which running text has and a reference hasn't
     r"\((?:e\.g\.,?\s|see\s)?[^\W\d_a-z][\w'’-]+(?:(?:,|\sand|\s&|\set\sal\.?)[^()]{0,60})?,?\s(?:1[5-9]|20)\d\d[a-z]?\)"
 )
@@ -176,7 +178,7 @@ def _entries(paragraphs: list[Paragraph]) -> tuple[list[Entry], bool]:
         pending = ""
         if numbered_by_word and paragraph.auto_number:
             label = str(len(entries) + 1)
-        if entries and _continues(text, bool(label), by_label or numbered_by_word):
+        if entries and _continues(entries[-1].text, text, bool(label), by_label or numbered_by_word):
             entries[-1].text += " " + text
             entries[-1].links += paragraph.links
         elif _is_subheading(text, paragraph):
@@ -189,7 +191,7 @@ def _entries(paragraphs: list[Paragraph]) -> tuple[list[Entry], bool]:
     return [e for e in entries if sum(c.isalpha() for c in e.text) >= 12], by_label or numbered_by_word
 
 
-def _continues(text: str, has_label: bool, list_has_labels: bool) -> bool:
+def _continues(previous: str, text: str, has_label: bool, list_has_labels: bool) -> bool:
     if has_label:
         return False
     if list_has_labels:
@@ -197,7 +199,10 @@ def _continues(text: str, has_label: bool, list_has_labels: bool) -> bool:
     if _CONTINUES.match(text):
         return True
     first = text.split(None, 1)[0] if text.split() else ""
-    return first[:1].islower() and not (first.lower() in PARTICLES and looks_like_reference(text))
+    if not first[:1].islower():
+        return False
+    is_name = first in PARTICLES or starts_with_a_name(text, surely=not _FINISHED.search(previous))
+    return not (is_name and looks_like_reference(text))
 
 
 def _is_subheading(text: str, paragraph: Paragraph) -> bool:

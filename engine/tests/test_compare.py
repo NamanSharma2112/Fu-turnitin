@@ -278,6 +278,26 @@ class TestNames:
                        venue="Town Studies", volume="7", first_page="12", doi="10.1000/h", type=RefType.ARTICLE)  # fmt: skip
         assert check(raw, paper).agrees
 
+    @pytest.mark.parametrize(
+        ("raw", "names"),
+        [
+            ("hooks, b. (1994). Teaching to transgress. Growth 7, 12-40.", ["Hooks, Bell"]),
+            ("hooks, bell. Teaching to Transgress. Growth 7 (1994): 12-40.", ["hooks, bell"]),
+            ("Marwick, A. E., & boyd, d. (1994). Teaching to transgress. Growth 7, 12.", ["Marwick, A.", "Boyd, Danah"]),
+            ("d'Errico, F., & Backwell, L. (1994). Teaching to transgress. Growth 7, 12.", ["d'Errico, F.", "Backwell, L."]),
+            ("Vanhaeren M, d'Errico F. Teaching to transgress. Growth 1994;7:12.", ["Vanhaeren, M.", "d'Errico, F."]),
+        ],
+    )  # fmt: skip
+    def test_some_names_have_no_capital(self, raw: str, names: list[str]) -> None:
+        paper = record("Teaching to Transgress", *names, year=1994, venue="Growth", volume="7", first_page="12",
+                       doi="10.1000/t", type=RefType.ARTICLE)  # fmt: skip
+        assert check(raw, paper).agrees
+        for name in names:
+            others = [("Okafor, Ingrid" if other == name else other) for other in names]
+            paper = record("Teaching to Transgress", *others, year=1994, venue="Growth", volume="7", first_page="12",
+                           doi="10.1000/t", type=RefType.ARTICLE)  # fmt: skip
+            assert not check(raw, paper).agrees
+
     def test_a_surname_is_not_mistaken_for_a_first_name(self) -> None:
         paper = record("Mapping the Harbour Quarter of Bergen", "Dahl, T. Kari", "Lie, Siv", "Moen, Tor", year=1999,
                        venue="Town Studies", volume="7", first_page="12", doi="10.1000/h", type=RefType.ARTICLE)  # fmt: skip

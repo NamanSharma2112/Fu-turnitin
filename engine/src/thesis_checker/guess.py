@@ -7,6 +7,7 @@ import re
 from .models import Reference
 from .printed import content, join_broken_words, separate_years
 from .text import fold, plain
+from .uncapitalised import with_capitals
 from .wordlists import PARTICLES
 
 _LINK = re.compile(r"(?:https?://|www\.)\S+|\bdoi\s*:?\s*10\.\S+|\barxiv\s*:\s*\S+", re.I)
@@ -48,6 +49,7 @@ def guess_title(reference: Reference) -> str:
     if reference.title:
         return reference.title
     text = " ".join(separate_years(_LINK.sub(" ", join_broken_words(plain(reference.raw)))).split())
+    text = with_capitals(text)
     if (quoted := _QUOTED.search(text)) and len(content(fold(_first(quoted)).split())) >= 2:
         return _first(quoted).strip(" ,.;")
     start = _after_names(text)

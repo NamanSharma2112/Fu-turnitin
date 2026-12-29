@@ -123,6 +123,53 @@ class TestSplittingTheList:
             open_(BODY, heading("References"), p(LIST[0]), p("https://doi.org/10.1086/261726"), *map(p, LIST[1:]))
         )[0].endswith("261726")
 
+    @pytest.mark.parametrize(
+        "entry",
+        [
+            "hooks, b. (1994). Teaching to transgress: Education as the practice of freedom. Routledge.",
+            "hooks, bell. Teaching to Transgress: Education as the Practice of Freedom. New York: Routledge, 1994.",
+            "hooks, b (1994) Teaching to Transgress: Education as the Practice of Freedom. New York: Routledge",
+            "boyd, danah m. 2014. It's Complicated: The Social Lives of Networked Teens. Yale University Press.",
+            "boyd, d. m., & Ellison, N. B. (2007). Social network sites. Journal of Computer-Mediated Communication, 13.",
+            "deFruyt, F. & Mervielde, I. (1998). Personality and interests. European Journal of Personality, 10(5).",
+            "deSmit,M.H. and van Duin,J. (1994) Control of translation by mRNA secondary structure. J. Mol. Biol., 244.",
+            "d'Errico, Francesco. The Invisible Frontier. Evolutionary Anthropology 12 (2003): 188–202.",
+            "al-Khalili, Jim. Quantum: A Guide for the Perplexed. London: Weidenfeld & Nicolson, 2003.",
+            "van Dijk, T. A. (2008). Discourse and power. Basingstoke, UK: Palgrave Macmillan.",
+        ],
+    )
+    def test_some_names_have_no_capital(self, entry: str) -> None:
+        assert raws(open_(BODY, heading("References"), *map(p, [LIST[0], entry, *LIST[1:]]))) == [
+            LIST[0],
+            entry,
+            *LIST[1:],
+        ]
+
+    def test_initials_mark_a_name_even_without_a_full_stop_before_it(self) -> None:
+        before = "Goffman, E. (1959) The Presentation of Self in Everyday Life. New York: Anchor"
+        entry = "hooks, b. (1994) Teaching to Transgress. New York: Routledge"
+        assert raws(open_(BODY, heading("References"), *map(p, [before, entry, *LIST[1:]]))) == [
+            before,
+            entry,
+            *LIST[1:],
+        ]
+
+    @pytest.mark.parametrize(
+        ("start", "rest"),
+        [
+            ("Orton, J. (1966). The approach in small", "groups, revisited. The Disabled Reader, 2(3), 235–255, 1966."),
+            ("Smith, A. The growth of small", "economies, J. Econ. Growth 12 (2001) 407–443, Kluwer."),
+            ("Smith, A. (2001). Growth, crises, and", "small economies, their costs, and taxes. J Econ, 2001;12:4–5."),
+            (
+                "Lerner, A. (1944). The Economics of Control.",
+                "reprinted in N. Kaldor (1978) Essays on Theory. London: Sage.",
+            ),
+            ("Smith, A. (2001). A theory of small", "towns, a review. Journal of Growth, 2001, 12(3), 4–5."),
+        ],
+    )
+    def test_the_rest_of_a_broken_entry_is_not_a_name(self, start: str, rest: str) -> None:
+        assert raws(open_(BODY, heading("References"), *map(p, [start, rest, *LIST]))) == [f"{start} {rest}", *LIST]
+
     def test_a_dash_repeats_the_author(self) -> None:
         document = open_(
             BODY,

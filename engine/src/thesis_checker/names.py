@@ -14,6 +14,7 @@ from .models import Person, Record, RefType
 from .printed import Printed
 from .text import family_keys, fold, same_name
 from .titles import guess_span
+from .uncapitalised import family_names
 from .wordlists import NOT_A_NAME, PARTICLES
 
 _ORGANISATION = re.compile(
@@ -26,6 +27,7 @@ _ORGANISATION = re.compile(
 
 
 _SEPARATOR = re.compile(r"[,;&/|:()\n]|\s[-–—]\s")
+_PARTICLE_FIRST = re.compile(r"([a-z]+)['’]?[A-Z][a-zß-ÿ]")
 _JOURNAL = re.compile(r",\s*(?:[^\W\d_][\w&]*\.?\s+){1,7}[A-Z]?\d")
 
 
@@ -148,6 +150,7 @@ def _groups(printed: Printed, start: int, end: int) -> list[_Group]:
     """Splits a printed author list at its commas, semicolons and "and"s. Handles "Smith, J." and "J. Smith" alike."""
     chosen = printed.tokens[start:end]
     text = printed.text
+    uncapitalised = family_names(text)
     shown = [text[t.start : t.end] for t in chosen]
     long_words = [s for s in shown if len(s) > 3]
     capitals = bool(long_words) and sum(s.isupper() for s in long_words) > 0.5 * len(long_words)
@@ -159,7 +162,8 @@ def _groups(printed: Printed, start: int, end: int) -> list[_Group]:
         gap = text[chosen[i - 1].end : token.start] if i else ""
         dotted = text[token.end : token.end + 1] == "."
         is_initials = (word.isupper() and len(word) <= (2 if capitals else 3)) or (len(word) == 2 and dotted and groups)
-        is_name = word[0].isupper() and token.word not in NOT_A_NAME and not token.word.isdigit()
+        has_capital = word[0].isupper() or _joined(word) or token.start in uncapitalised
+        is_name = has_capital and token.word not in NOT_A_NAME and not token.word.isdigit()
         if _SEPARATOR.search(gap) or not (is_initials or is_name or token.word in PARTICLES):
             if waiting and groups:
                 groups[-1].initials += waiting
@@ -182,6 +186,12 @@ def _groups(printed: Printed, start: int, end: int) -> list[_Group]:
         # Some databases print a lone surname without its capital.
         groups = [_Group([t.word], w) for t, w in zip(chosen, shown, strict=True) if len(w) > 1 and w.isalpha()]
     return groups
+
+
+def _joined(word: str) -> bool:
+    """d'Errico and deFruyt, but not mRNA or arXiv."""
+    match = _PARTICLE_FIRST.match(word)
+    return match is not None and match.group(1) in PARTICLES | {"d", "dell"}
 
 
 def _latin(words: Iterable[str]) -> bool:

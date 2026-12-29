@@ -1,5 +1,6 @@
 import pytest
-from thesis_checker.models import Person
+from thesis_checker.guess import guess_title
+from thesis_checker.models import Person, Reference
 from thesis_checker.text import family_keys, fold, plain, same_name, split_name
 
 
@@ -15,6 +16,24 @@ from thesis_checker.text import family_keys, fold, plain, same_name, split_name
 )
 def test_fold(text: str, expected: str) -> None:
     assert fold(text) == expected
+
+
+@pytest.mark.parametrize(
+    "names",
+    [
+        "hooks, b. (1994). ",
+        "hooks, bell. ",
+        "boyd, danah m. (1994). ",
+        "boyd, danah, and Nicole Ellison. 1994. ",
+        "boyd, d. m., & Ellison, N. B. (1994). ",
+        "Marwick, A. E., & boyd, d. (1994). ",
+        "Meirink, J. F., d'Amelio, M. T. S., Gatti, L. V., and Krol, M.: ",
+        "deSmit,M.H. and van Duin,J. (1994) ",
+    ],
+)
+def test_the_title_is_found_after_names_without_a_capital(names: str) -> None:
+    title = "Teaching to transgress: Education as the practice of freedom"
+    assert guess_title(Reference(id="r1", raw=f"{names}{title}. New York: Routledge.")) == title
 
 
 def test_plain_keeps_a_lone_less_than_sign() -> None:
