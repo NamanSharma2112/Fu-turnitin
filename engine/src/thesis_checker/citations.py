@@ -13,7 +13,7 @@ from itertools import combinations
 from typing import Protocol
 
 from .models import Citation, CitationProblem, Reference, ReferenceResult
-from .text import family_keys, fold, fold_word, same_name, similarity
+from .text import family_keys, fold, fold_word, same_name, similarity, spell_out
 from .uncapitalised import family_names
 from .wordlists import PARTICLES
 
@@ -205,8 +205,9 @@ class _Listed:
         self.years = set(_YEAR.findall(reference.raw)) | ({str(reference.year)} if reference.year else set())
         years = _YEAR.search(reference.raw)
         head = reference.raw[: years.start()] if years and years.start() > 3 else reference.raw
-        self.words = [fold_word(w.rstrip(".")) for w in _WORD.findall(head)][:60]
-        self.words = [w for w in self.words if len(w) > 1]
+        printed = [w.rstrip(".") for w in _WORD.findall(head)][:60]
+        self.words = [w for w in map(fold_word, printed) if len(w) > 1]
+        self.words += [spell_out(w) for w in printed if not w.isascii()]
         if reference.authors:
             self.first = family_keys(reference.authors[0])
             self.words += [key for person in reference.authors for key in family_keys(person)]
@@ -218,7 +219,7 @@ class _Listed:
     def named(self, names: list[str]) -> bool:
         for name in names:
             word = fold_word(name)
-            if any(same_name(own, word) for own in self.words):
+            if any(same_name(own, form) for own in self.words for form in {word, spell_out(name)}):
                 return True
             if name.isupper() and 2 <= len(name) <= 8 and self.initials.startswith(word):
                 return True  # WHO for World Health Organization

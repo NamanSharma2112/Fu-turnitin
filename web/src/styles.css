@@ -174,7 +174,7 @@ button.plain {
 }
 
 .actions > .plain:first-child,
-.draft > .plain:first-child {
+.draft > .plain {
   margin-left: -0.25rem;
 }
 

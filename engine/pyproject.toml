@@ -1,6 +1,6 @@
 [project]
 name = "thesis-checker"
-version = "0.2.3"
+version = "0.2.4"
 description = "Checks the references in a thesis or paper against open scholarly databases."
 requires-python = ">=3.12"
 dependencies = [

@@ -332,6 +332,15 @@ class TestNames:
                        volume="4", first_page="936", doi="10.1000/f", type=RefType.ARTICLE)  # fmt: skip
         assert check("K. Dahl, T. Moen, Chembiochem 2003, 4, 936-962.", paper).agrees
 
+    @pytest.mark.parametrize(
+        ("printed", "recorded"),
+        [("Kühn", "Kuehn"), ("Kuehn", "Kühn"), ("Kuhn", "Kühn"), ("Löw", "Loew"), ("Bär", "Baer"), ("Røe", "Roee")],
+    )
+    def test_databases_write_umlauts_in_two_ways(self, printed: str, recorded: str) -> None:
+        paper = record("Die Struktur des Unterrichts in der Grundschule", f"{recorded}, Thea", "Arndt, Uwe", year=2001)
+        verdict = check(f"{printed}, T., & Arndt, U. (2001). Die Struktur des Unterrichts in der Grundschule.", paper)
+        assert verdict.agrees and not verdict.notes
+
     def test_arabic_names_are_spelt_with_and_without_their_article(self) -> None:
         paper = record("Backfat and the fertility of ewes", "Aboelmaaty, Amal", "Dahl, Kari", year=2012,
                        venue="Small Ruminant Research", volume="105", first_page="148", type=RefType.ARTICLE)  # fmt: skip

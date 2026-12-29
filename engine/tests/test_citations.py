@@ -119,6 +119,14 @@ def test_a_complete_list_has_no_problems() -> None:
     assert [c.reference_ids for c in citations] == [["r1"], ["r2"], ["r3"], ["r4"]]
 
 
+@pytest.mark.parametrize(("cited", "printed"), [("Löw", "Loew"), ("Loew", "Löw"), ("Low", "Löw")])
+def test_a_name_may_be_written_out_in_one_place_only(cited: str, printed: str) -> None:
+    entry = f"{printed}, A. (2001). Die Struktur des Unterrichts. Zeitschrift für Didaktik, 4, 5–19."
+    citations, problems, _ = check(f"Teaching has a shape ({cited}, 2001). Vygotsky (1978) agrees.", entry, MIND)
+    assert problems == []
+    assert citations[0].reference_ids == ["r1"]
+
+
 def test_cited_but_not_listed() -> None:
     _, problems, _ = check("Spending matters (Barro, 1990; Lindqvist, 2004). Vygotsky (1978) too.", BARRO, MIND)
     (problem,) = problems

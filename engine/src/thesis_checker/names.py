@@ -12,7 +12,7 @@ from enum import Enum
 
 from .models import Person, Record, RefType
 from .printed import Printed
-from .text import family_keys, fold, same_name
+from .text import family_keys, fold, same_name, spell_out, tokens
 from .titles import guess_span
 from .uncapitalised import family_names
 from .wordlists import NOT_A_NAME, PARTICLES
@@ -28,6 +28,7 @@ _ORGANISATION = re.compile(
 
 _SEPARATOR = re.compile(r"[,;&/|:()\n]|\s[-–—]\s")
 _PARTICLE_FIRST = re.compile(r"([a-z]+)['’]?[A-Z][a-zß-ÿ]")
+_SLAVIC = re.compile(r"(?<=[sc]k)(?:iy|ii|yi|yy|ij|i|y)$")
 _JOURNAL = re.compile(r",\s*(?:[^\W\d_][\w&]*\.?\s+){1,7}[A-Z]?\d")
 
 
@@ -55,6 +56,11 @@ class _Group:
     words: list[str]
     shown: str
     initials: str = ""
+
+    def spellings(self) -> set[str]:
+        """How a database may have it: Müller-Lüdenscheidt as muller, mullerludenscheidt, mueller and so on."""
+        umlauts = [spell_out(self.shown[t.start : t.end]) for t in tokens(self.shown) if t.word in self.words]
+        return {*self.words, "".join(self.words), *umlauts, "".join(umlauts)} - {""}
 
 
 def match_names(printed: Printed, record: Record, title: tuple[int, int] | None) -> NamesMatch:
@@ -101,18 +107,20 @@ def match_names(printed: Printed, record: Record, title: tuple[int, int] | None)
 
 def _slip(group: _Group, author: Person, theirs: list[set[str]]) -> tuple[str, str] | None:
     """A name that was recognised although it's spelled differently."""
-    words = {*group.words, "".join(group.words)}
-    known = family_keys(author)
-    if any(words & keys for keys in theirs) or not any(same_name(key, word) for key in known for word in words):
-        return None  # nothing is wrong with it, or it was recognised by something else, such as an acronym
+    forms = {_SLAVIC.sub("i", form) for form in group.spellings()}  # Kandinsky, Kandinskii
+    if any(forms & {_SLAVIC.sub("i", key) for key in keys} for keys in theirs):
+        return None
+    if not any(same_name(key, form) for key in family_keys(author) for form in forms):
+        return None  # it was recognised by something else, such as an acronym
     in_full = " " in group.shown and " " not in author.family
     return group.shown, str(author) if in_full else author.family
 
 
 def _owner(group: _Group, authors: list[Person], theirs: list[set[str]], *, alone: bool = True) -> int | None:
     """Which recorded author this printed name belongs to."""
+    forms = group.spellings()
     for i, keys in enumerate(theirs):
-        if any(same_name(key, word) for key in keys for word in (*group.words, "".join(group.words))):
+        if any(same_name(key, form) for key in keys for form in forms):
             return i
     for i, author in enumerate(authors):
         names = fold(str(author)).split()

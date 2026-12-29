@@ -42,6 +42,16 @@ def test_names(names: str, note: str) -> None:
     assert slips(names) == [note]
 
 
+@pytest.mark.parametrize(
+    ("printed", "recorded"),
+    [("Mächler", "Maechler"), ("Maechler", "Mächler"), ("Machler", "Mächler"), ("Müller-Lüdenscheidt", "Mueller-Luedenscheidt"),
+     ("Pecharsky", "Pecharskii"), ("Kowalski", "Kowalsky")],
+)  # fmt: skip
+def test_names_that_are_written_in_several_ways(printed: str, recorded: str) -> None:
+    record = CRASHES.model_copy(update={"authors": [Person(family=recorded, given="Fred"), CRASHES.authors[1]]})
+    assert slips(f"{printed}, F., & Phillips, B.", record=record) == []
+
+
 def test_a_name_from_a_reference_manager() -> None:
     authors = [Person(family="Donner", given="Fred"), Person(family="Phillips", given="Barbara")]
     reference = Reference(id="r1", raw=f"Donner; Phillips (2008). {TITLE}", title=TITLE, authors=authors, year=2008)
@@ -68,6 +78,7 @@ def test_words_of_the_title(right: str, slip: str, recorded: str) -> None:
         ("The ageing judgement of anaesthetised patients", "The Aging Judgment of Anesthetized Patients"),
         ("A road map for the café owner", "A Roadmap for the Cafe Owner"),
         ("Gross- und Kleinschreibung in Österreich", "Groß- und Kleinschreibung in Osterreich"),
+        ("Präzision und Übung im Unterricht der Grundschule", "Praezision und Uebung im Unterricht der Grundschule"),
     ],
 )
 def test_other_ways_to_spell_are_right_too(printed: str, recorded: str) -> None:

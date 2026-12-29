@@ -65,11 +65,16 @@ def similarity(a: str, b: str) -> float:
     return fuzz.ratio(a, b) / 100
 
 
+def spell_out(word: str) -> str:
+    """With "ue" for "ü": in some databases Kühn is Kuhn, and in others Kuehn."""
+    return fold(word.translate(_UMLAUTS))
+
+
 def family_keys(person: Person) -> set[str]:
     """Spellings under which a person's family name may appear in a reference."""
     keys: set[str] = set()
-    for name in (person.family, person.family.translate(_UMLAUTS)):
-        words = fold(name).split()
+    for name in (fold(person.family), spell_out(person.family)):
+        words = name.split()
         solid = [w for w in words if w not in PARTICLES] or words
         keys.update(w for w in solid if len(w) > 1)
         if len(words) > 1:

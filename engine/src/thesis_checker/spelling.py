@@ -8,7 +8,7 @@ from rapidfuzz.distance import Levenshtein
 
 from .models import Record
 from .printed import canonical
-from .text import Token, plain, tokens
+from .text import Token, fold, plain, spell_out, tokens
 from .titles import same_word
 
 # British and American spellings are both right.
@@ -38,15 +38,15 @@ def _compare(printed: str, own: list[Token], recorded: str) -> tuple[int, list[t
         if op.tag == "equal":
             equal += len(ours)
         elif len(ours) == len(others):
-            slips += [
-                (printed[a.start : a.end], recorded[b.start : b.end])
-                for a, b in zip(ours, others, strict=True)
-                if _is_slip(canonical(a.word), canonical(b.word))
-            ]
+            pairs = [(printed[a.start : a.end], recorded[b.start : b.end]) for a, b in zip(ours, others, strict=True)]
+            slips += [pair for pair in pairs if _is_slip(*pair)]
     return equal, slips
 
 
-def _is_slip(a: str, b: str) -> bool:
+def _is_slip(printed: str, recorded: str) -> bool:
+    if fold(printed) == spell_out(recorded) or spell_out(printed) == fold(recorded):
+        return False  # Übung and Uebung
+    a, b = canonical(fold(printed)), canonical(fold(recorded))
     if a == b or min(len(a), len(b)) < 4 or not same_word(a, b):
         return False
     if abs(len(a) - len(b)) > 2:  # half of a compound, as in "road map" and "roadmap"
