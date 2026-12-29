@@ -94,6 +94,12 @@ It was measured once on 150 references that it had never seen before:
 
 The answers were worked out by Claude, not by a person. [The test set's own page](evals/references/README.md) explains how, and what these numbers can't show.
 
+## How long it takes
+
+A thesis with 197 references took 2 minutes and 24 seconds, without any key or contact address.
+
+Most of that time goes into references that OpenAlex doesn't have. Crossref and DataCite are asked about those one by one, so when one of the two is slow, even a short list can take two minutes. The next draft goes faster, because results are kept for 30 days. Only references that are new, have changed or couldn't be verified are looked up again.
+
 ## Work on the code
 
 ```

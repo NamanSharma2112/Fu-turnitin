@@ -1,6 +1,8 @@
 # Thesis Checker: build plan
 
-Status: draft for review, 28 December 2026. No code has been written yet. "Thesis Checker" is a working title.
+Status on 29 December 2026: Phase 1, the reference checker, is built. Phases 2 to 5 are still plans. "Thesis Checker" is a working title.
+
+What is said about Phase 1 below describes what was built, and [section 11](#phase-1-reference-checker-built) says how it measured up.
 
 ## 1. What we're building
 
@@ -57,8 +59,10 @@ API server (FastAPI) ------> Postgres + pgvector
                                '-- outbound calls: OpenAlex, Crossref,
                                    DataCite, timestamp authority
 
-Uploaded files: encrypted volume on the same server
+Uploaded files: a folder on the same server, on an encrypted disk
 ```
+
+Phase 1 has all of this except GROBID, the sentence model and the timestamp authority. Encrypting the disk is up to whoever runs the server.
 
 | Part | Choice | Why |
 |---|---|---|
@@ -67,10 +71,10 @@ Uploaded files: encrypted volume on the same server
 | Background jobs | Procrastinate | Keeps jobs in Postgres, so there's no Redis to run. MIT licence, last released November 2026. The project is looking for maintainers, so it sits behind a small interface we can swap |
 | Database | Postgres with pgvector | Records, jobs and vectors in one place |
 | PDF reading | GROBID 0.9.1, lightweight image | Finds sections, sentences and references. Apache 2.0. Needs about 4 GB of memory for full documents |
-| DOCX reading | python-docx, plus direct XML reading | Footnotes and embedded citation data need the raw XML |
+| DOCX reading | The raw XML, with lxml | Footnotes and embedded citation data are only there |
 | Sentence similarity | multilingual-e5-small, run locally | MIT licence, small enough for a CPU, and no text leaves the server. Compare with Qwen3-Embedding-0.6B (Apache 2.0) in Phase 3 |
-| Front end | React, TypeScript, Vite | |
-| Deployment | Docker Compose on one server | Target size: 4 cores, 8 GB of memory |
+| Front end | React, TypeScript, Vite. Biome for style, Playwright for tests in a browser | Few parts to keep up to date |
+| Deployment | Docker Compose on one server, with Caddy for HTTPS | Target size: 4 cores, 8 GB of memory |
 
 **Licences to avoid:** PyMuPDF is AGPL, so using it would mean publishing the app's source or buying a licence. Linq-Embed-Mistral scored best in the benchmark in section 5.3 but is licensed for non-commercial use only.
 
@@ -79,8 +83,10 @@ engine/    parsing, matching, references, report (no web, no database)
 server/    API, worker, database migrations
 web/       React app
 evals/     labelled test sets and scoring scripts
-deploy/    Docker Compose, GROBID settings, backup scripts
+deploy/    HTTPS settings, a trial run of the containers, later backups
 ```
+
+`Dockerfile` and `compose.yaml` are in the top folder, where Docker looks for them.
 
 ## 5. How each part works
 
@@ -94,18 +100,26 @@ deploy/    Docker Compose, GROBID settings, backup scripts
 
 ### 5.2 Reference check
 
-1. Take structured references from `.bib`, `.ris` or the DOCX when available. Otherwise GROBID parses the printed list.
-2. Send them to OpenAlex's reference check, 100 per call. It reports whether the work exists, whether the title, authors or year differ, whether the DOI belongs to another paper, and whether the work was retracted.
-3. Send anything uncertain or not found to Crossref, then to DataCite, which covers theses, datasets and preprints.
-4. Compare the title, first author and year ourselves. A search hit is not a match: in a trial for this plan, Crossref answered an invented reference with an unrelated paper.
+1. Take structured references from `.bib`, `.ris` or the DOCX when available. Otherwise split the printed list into its entries, and guess where in each one the title is.
+2. Look every reference up, from the quickest way to the slowest. It drops out as soon as a record agrees with it:
+   1. By DOI or arXiv number in OpenAlex, 50 per call. Numbers it doesn't know go to Crossref, DataCite and doi.org, which says whether they exist at all.
+   2. By the first words of the title. OpenAlex answers this for free.
+   3. By year, volume and first page, which finds the version that is cited and doesn't mind a misspelt title.
+   4. By other parts of the title, and by a search for all its words.
+   5. What is left goes to Crossref and DataCite, one search each. This is slow, so it stops after 90 seconds.
+3. Compare the title, all the printed authors and the year ourselves. A search hit is not a match: in a trial for this plan, Crossref answered an invented reference with an unrelated paper.
+4. Before reporting a difference, look at the publisher's own record in Crossref.
 5. Cross-check the document: cited but not listed, listed but never cited, and duplicates.
+
+OpenAlex also has a reference check of its own, 100 per call, but only for those with a key. It is built in and runs first if a key is set. It has only been tested with imitated answers.
 
 | Result | Meaning |
 |---|---|
 | Verified | Found, and the details agree |
-| Details differ | Found, but the title, authors, year or DOI don't match. Shows which |
+| Details differ | Found, but the title, authors, year, DOI or arXiv number don't match. Shows which |
 | Couldn't verify | Not found in any database. Check by hand |
 | Retracted or withdrawn | Found, but pulled from the record |
+| Not checked | A database that may well have it didn't answer. Run the check again later |
 
 False alarms are the main quality risk. A 2026 test of six existing checkers wrongly flagged 25% to 74% of 68 genuine references, partly through PDF extraction errors and gaps in database coverage ([Badalova and Mayr](https://arxiv.org/abs/2607.22693)). Hence the structured input, the several databases, and a "Couldn't verify" label kept separate from "Details differ".
 
@@ -168,35 +182,56 @@ Dublin City University tells examiners not to use AI detectors, and Auckland rul
 
 ## 6. Data model
 
+**Built in Phase 1**
+
 | Table | Holds |
 |---|---|
 | `users` | Email, password hash |
-| `projects` | Owner, title, language, citation style, whether outside search is on |
-| `revisions` | Draft number, hash, file path, word count, upload time, timestamp token |
+| `logins`, `failed_logins` | Who is signed in, and recent wrong passwords, to slow down guessing |
+| `projects` | Owner, title |
+| `revisions` | Draft number, file name, size and hash, upload time, and the references and citations read from it. Not the text |
+| `checks` | State, progress, problems with citations |
+| `results` | What was found for each reference of a check, by which version, and when |
+| `checked_by_hand` | The author's note on a reference they looked up themselves |
+| `outbound_log` | What was sent to which service, and when |
+
+**Planned**
+
+| Table | Holds |
+|---|---|
+| `projects`, more fields | Language, citation style, whether outside search is on |
 | `paragraphs`, `sentences` | Text, position, section, type, sentence vector |
-| `citations` | Position in the text, linked reference |
-| `references` | Printed text, structured fields, DOI, check result, differences |
 | `sources`, `source_sentences` | Origin (library, cited, open search), licence, own-work flag, text, vectors |
 | `fingerprints` | Hash and position for same-wording matching |
 | `issues` | Type, source, state (open, resolved, dismissed), reason |
 | `issue_spans` | Where an issue sits in each draft and in its source |
 | `ai_uses` | The log fields from section 5.5 |
-| `outbound_log` | What was sent to which service, and when |
 
-Everything except `users` hangs off a project, so deleting a project deletes its files, rows and vectors.
+Everything except accounts hangs off a project, so deleting a project deletes its files, rows and vectors.
 
 ## 7. API
 
+**Built in Phase 1**
+
 ```
-POST   /api/auth/login, /api/auth/logout
-POST   /api/projects
-GET    /api/projects/{id}
-DELETE /api/projects/{id}
-POST   /api/projects/{id}/revisions        upload a draft
+POST   /api/auth/login, /api/auth/logout, /api/auth/password
+GET    /api/auth/me                                who is signed in
+GET    /api/projects                               also POST
+GET    /api/projects/{id}                          with its drafts and checks. Also PATCH and DELETE
+POST   /api/projects/{id}/revisions                upload a draft
+GET    /api/projects/{id}/revisions/{id}           what was read from it. Also DELETE
+POST   /api/projects/{id}/checks                   start a check
+GET    /api/checks/{id}                            progress
+GET    /api/checks/{id}/report                     the results
+PUT    /api/projects/{id}/checked-by-hand/{key}    note what you found yourself. Also DELETE
+GET    /api/projects/{id}/outbound                 everything that was sent
+GET    /api/health
+```
+
+**Planned**
+
+```
 POST   /api/projects/{id}/sources          upload PDFs, .bib, .ris or a Zotero export
-POST   /api/projects/{id}/checks           start a reference or overlap check
-GET    /api/checks/{id}                    progress and result
-GET    /api/projects/{id}/references
 GET    /api/projects/{id}/issues
 PATCH  /api/issues/{id}                    resolve, or dismiss with a reason
 GET    /api/projects/{id}/ai-uses          also POST, PATCH and DELETE
@@ -205,28 +240,32 @@ GET    /api/projects/{id}/record           authorship timeline
 GET    /api/projects/{id}/export           DOCX, HTML or JSON
 ```
 
-Checks run as background jobs. Failed calls to outside services retry with increasing delays. If a service stays down, the check finishes and marks the affected items "not checked".
+Checks run as background jobs. Failed calls to outside services retry with increasing delays. If a service stays down, the check goes on without it. The report names it, and marks what it would have settled as "not checked".
 
 ## 8. Outside services and cost
 
-Limits checked on 28 December 2026.
+Limits checked on 28 and 29 December 2026.
 
 | Service | Used for | Free limits |
 |---|---|---|
-| [OpenAlex](https://help.openalex.org/access/example-costs/) | Reference check, full text, phrase search | $1 of use a day with a free key. $1 per 1,000 references, $0.01 per full text, $1 per 1,000 searches |
-| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) | Second opinion on references | 3 searches and 10 DOI lookups a second with a contact email |
-| DataCite | Theses, datasets, preprints | To confirm in Phase 1 |
+| [OpenAlex](https://help.openalex.org/access/example-costs/) | References, full text, phrase search | $0.10 of use a day without a key, $1 with a free one. $1 per 1,000 searches, $0.10 per 1,000 lookups by number or page, $0.01 per full text. Looking up the first words of a title is free |
+| [Crossref](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/) | Second opinion on references | 1 search at a time, or 3 with a contact email |
+| [DataCite](https://support.datacite.org/docs/rate-limit) | Theses, datasets, preprints | 500 requests in 5 minutes, or 1,000 with a contact email. One search took 2 to 28 seconds on 29 December, when it was overloaded |
 
-**Example:** a thesis with 200 references, 120 of them with open full text, and 300 phrase searches.
+**Phase 1 runs without any key, by choice.** 200 references cost about $0.02, so the documented $0.10 covers roughly 900 a day for everyone who uses the same server.
+
+**Later phases need more.** An example: a thesis with 120 cited papers in open full text, and 300 phrase searches.
 
 | Item | Cost |
 |---|---|
-| 200 references | $0.20 |
+| 200 references | $0.02 |
 | 120 full texts | $1.20 |
 | 300 searches | $0.30 |
-| **First full check** | **$1.70** |
+| **First full check** | **$1.52** |
 
-That is $0.70 over one day's free allowance, or free if spread over two days. Later checks reuse stored results.
+Without a key, that would use up the free allowance of 15 days. Phase 2 therefore starts with the papers authors upload themselves, and full texts from OpenAlex stay an option for those who set a key. Later checks reuse stored results.
+
+**OpenAlex's own copy of its data** ([snapshot](https://help.openalex.org/access/snapshot/)) would do away with limits and keep every reference on the server. The part with the works alone is about 675 GB compressed, before building a search index over it. That is out of proportion for one lab, but worth another look for a public service.
 
 CORE, another open-access index, is left out for now because its terms for this kind of use couldn't be confirmed.
 
@@ -234,13 +273,14 @@ CORE, another open-access index, is left out for now because its terms for this 
 
 | What leaves the server | Goes to | When |
 |---|---|---|
-| Reference text | OpenAlex, Crossref, DataCite | When the reference check runs |
+| Titles, authors, years, pages and DOIs from the references | OpenAlex, Crossref, DataCite | When the reference check runs |
+| DOIs that none of the databases know | doi.org | When the reference check runs |
 | DOIs of cited papers | OpenAlex | When fetching open full text |
 | Short phrases from uncited passages | OpenAlex | Only if outside search is on. Off by default |
 | A file hash | Timestamp authority | Only if timestamps are on. Off by default |
 
 - The outbound log shows the author exactly what was sent.
-- The Crossref contact email is set by whoever runs the server, never taken from a user's account.
+- The contact email for Crossref and DataCite is set by whoever runs the server, never taken from a user's account.
 - Passwords are hashed with Argon2id. Sessions use secure, HTTP-only cookies with CSRF protection.
 - Every query is limited to the signed-in user's projects, with tests that try to read someone else's.
 - Uploads are untrusted: size limits, zip-bomb and XML entity protection, and parsing in a worker with time and memory limits.
@@ -250,13 +290,12 @@ CORE, another open-access index, is left out for now because its terms for this 
 
 ## 10. Quality targets
 
-These are targets to test against, not measured results.
-
-| Test set, built by hand | Target |
-|---|---|
-| 150 references: 100 genuine (including books, theses and non-English works), 30 with wrong details, 20 invented | No invented reference marked "Verified". At most 5% of genuine ones marked "Details differ" |
-| 200 passages from CC BY papers: copied, lightly edited, paraphrased, properly quoted, and same-topic but unrelated | Same wording: 98% recall, 95% precision. Same meaning: 60% recall, 80% precision. Properly quoted and cited passages never flagged |
-| One 80,000-word document against 200 sources | Full check under 10 minutes on 4 cores and 8 GB |
+| Test set | Target | Measured |
+|---|---|---|
+| 150 references: 100 genuine (including books, theses and non-English works), 30 with wrong details, 20 invented | No invented reference marked "Verified". At most 5% of genuine ones marked "Details differ" | 0 of 20, and 2 of 100. [Details and limits](evals/references/README.md) |
+| 200 references in one thesis | Under 5 minutes | 144 seconds. 197 of the 200 were read as separate references |
+| 200 passages from CC BY papers: copied, lightly edited, paraphrased, properly quoted, and same-topic but unrelated | Same wording: 98% recall, 95% precision. Same meaning: 60% recall, 80% precision. Properly quoted and cited passages never flagged | Phases 2 and 3 |
+| One 80,000-word document against 200 sources | Full check under 10 minutes on 4 cores and 8 GB | Phase 2 |
 
 - If same-meaning matching misses its precision target, it ships switched off.
 - The scoring scripts run on every engine change, and a drop of more than 2 points fails the build.
@@ -267,14 +306,27 @@ These are targets to test against, not measured results.
 
 Each phase ends with something usable.
 
-### Phase 1: Reference checker
+### Phase 1: Reference checker (built)
 
 - Project skeleton, CI, Docker Compose, login and projects.
 - Upload of DOCX, `.bib` and `.ris`, with reference and citation extraction.
 - OpenAlex, Crossref and DataCite checks, a results page and a command-line version.
-- **Done when** the reference targets in section 10 are met and 200 references finish in under 5 minutes.
+- **Done when** the reference targets in section 10 are met and 200 references finish in under 5 minutes. **Both are met.**
 
 It comes first because it is the smallest useful piece, and it catches references an AI tool invented.
+
+**Added along the way**
+
+- *Checked by hand:* an author who finds a reference themselves notes where. The note is required and appears in the report.
+- Results are kept for 30 days, so a new draft only looks up references that are new, have changed or couldn't be verified last time. This was planned for Phase 3.
+- A page that shows everything that was sent, changing one's password, and deleting a single draft.
+
+**Not measured**
+
+- The checks with an OpenAlex key and with a contact email. Both are built, but neither was available.
+- Running out of OpenAlex's free allowance. This was only tried with imitated answers, because OpenAlex allows the cloud network used for building far more than the documented $0.10 a day.
+- How well it does on lists in other alphabets. The test set has 17 references that aren't in English, all in Latin script.
+- What authors make of it. Nobody but Claude has used it yet, and no person has reviewed the answers in the test set.
 
 ### Phase 2: Overlap check, same wording
 
@@ -309,6 +361,7 @@ This phase doesn't depend on Phases 2 and 3, so it can move earlier if a submiss
 | Someone tests copied text until it stops matching | Issues last across drafts, same-meaning matching, no rewriting, and unresolved items in the report |
 | Authors read a clean report as a promise about Turnitin | The limits in section 1 appear on every report |
 | OpenAlex changes its prices or terms | Services sit behind adapters, and Crossref can run the reference check alone |
+| A database is slow or down | The check goes on without it, says so, and doesn't call a reference missing that this database may have. DataCite was overloaded for part of 29 December |
 | PDF parsing goes wrong | Prefer DOCX and `.bib`, and show the author what was extracted before checking |
 
 ## 13. Open decisions
@@ -317,13 +370,14 @@ This phase doesn't depend on Phases 2 and 3, so it can move earlier if a submiss
 |---|---|
 | Who it's for: one person or lab, or a public service | One server with logins. A public service adds billing, abuse controls and an OpenAlex key per user |
 | Languages | English first. The sentence model is multilingual, but citation rules and test sets need work per language |
-| OpenAlex key | A free account, needed to test Phase 1 against the live service |
-| Product name | Undecided |
+| OpenAlex key | None. Phase 1 doesn't need one. Section 8 says what that means for later phases |
+| Licence | None yet. The repository is public, but without a licence nobody else may use the code |
+| Product name | Undecided. "Fu-turnitin", the name of the repository, contains a trademark, so it shouldn't become the product's name |
 
 ## 14. Sources
 
 - [OpenAlex: checking references](https://help.openalex.org/api/checking-references/), [full text](https://help.openalex.org/access/fulltext/) and [example costs](https://help.openalex.org/access/example-costs/)
-- [Crossref: access and rate limits](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/)
+- [Crossref: access and rate limits](https://www.crossref.org/documentation/retrieve-metadata/rest-api/access-and-authentication/), and [DataCite: rate limits](https://support.datacite.org/docs/rate-limit)
 - [GROBID: Docker images and memory](https://grobid.readthedocs.io/en/latest/Grobid-docker/) and [service endpoints](https://grobid.readthedocs.io/en/latest/Grobid-service/)
 - [PAN 2025 plagiarism detection task](https://pan.webis.de/clef25/pan25-web/generated-plagiarism-detection.html) and [overview paper](https://arxiv.org/abs/2510.06805)
 - [Detecting hallucinated and suspicious citations](https://arxiv.org/abs/2607.22693) and [Phantom citations or phantom detectors?](https://arxiv.org/abs/2601.17431)
