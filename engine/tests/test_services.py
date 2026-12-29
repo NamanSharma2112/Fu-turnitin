@@ -174,6 +174,11 @@ class TestCrossref:
         assert (record.volume, record.first_page, record.last_page) == ("12", "101", "9")
         assert (record.doi, record.type, record.retracted) == ("10.1000/abc", RefType.ARTICLE, False)
 
+    def test_r_is_data_that_comes_in_versions(self) -> None:
+        r = {"type": "database", "title": ["R: A Language and Environment for Statistical Computing"]}
+        record = crossref_service.to_record(r | {"author": [{"name": "R Core Team"}], "DOI": "10.32614/r.manuals"})
+        assert record is not None and record.type is RefType.DATASET
+
     @pytest.mark.parametrize("date", [{"date-parts": [[None]]}, {"date-parts": []}, None])
     def test_a_missing_date_is_no_date(self, date: object) -> None:
         record = crossref_service.to_record({"title": ["A title"], "issued": date})

@@ -21,7 +21,7 @@ _TYPES = {
     "book-chapter": RefType.CHAPTER, "book-section": RefType.CHAPTER, "book-part": RefType.CHAPTER,
     "reference-entry": RefType.CHAPTER, "proceedings-article": RefType.CONFERENCE, "dissertation": RefType.THESIS,
     "report": RefType.REPORT, "report-component": RefType.REPORT, "posted-content": RefType.PREPRINT,
-    "dataset": RefType.DATASET,
+    "dataset": RefType.DATASET, "database": RefType.DATASET,  # R and its packages are databases to Crossref
 }  # fmt: skip
 _NOT_WORKS = {"peer-review", "component", "journal", "journal-issue", "journal-volume", "grant", "book-series"}
 _PULLED = {"retraction", "withdrawal", "removal"}
@@ -36,7 +36,7 @@ class Crossref:
         pace = 3 if contact else 1
         # Without a rest, the next request often arrives before the last one is off the books, and is refused.
         self.caller = Caller(
-            self.name, client, per_second=pace, at_once=pace, rest=1 / pace, timeout=30, on_send=on_send
+            self.name, client, per_second=pace, at_once=pace, rest=1.5 / pace, timeout=30, on_send=on_send
         )
 
     async def by_doi(self, dois: list[str]) -> dict[str, Record]:
