@@ -37,12 +37,12 @@ class Package:
             self._zip = zipfile.ZipFile(io.BytesIO(data))
         except (zipfile.BadZipFile, ValueError) as error:
             raise UnreadableFile(
-                "This isn't a valid .docx file. If it's a .doc file, save it as .docx first."
+                "This isn’t a valid .docx file. If it’s a .doc file, save it as .docx first."
             ) from error
         self._names = set(self._zip.namelist())
         self.main = next(iter(self.related("", "officeDocument")), "word/document.xml")
         if self.main not in self._names:
-            raise UnreadableFile("This isn't a Word document.")
+            raise UnreadableFile("This isn’t a Word document.")
 
     def xml(self, name: str) -> etree._Element | None:
         """A part of the file, or None if it isn't there."""

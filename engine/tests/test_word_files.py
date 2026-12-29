@@ -250,7 +250,7 @@ class TestReferenceManagers:
     def test_damaged_data_is_counted_not_fatal(self) -> None:
         broken = field(" ADDIN ZOTERO_ITEM CSL_CITATION {broken", "(Barro, 1990)")
         document = open_(p("Growth ", broken, "."), heading("References"), *map(p, LIST))
-        assert any("1 citations" in note or "couldn't be read" in note for note in document.notes)
+        assert "1 citation from a reference manager couldn’t be read." in document.notes
         assert raws(document) == LIST
 
     def test_characters_that_cannot_be_saved_are_taken_out(self) -> None:
@@ -305,7 +305,7 @@ class TestHarmfulFiles:
         buffer = io.BytesIO()
         with zipfile.ZipFile(buffer, "w") as archive:
             archive.writestr("hello.txt", "hello")
-        with pytest.raises(UnreadableFile, match="isn't a Word document"):
+        with pytest.raises(UnreadableFile, match="isn’t a Word document"):
             read(buffer.getvalue(), ".docx")
 
     def test_a_damaged_document(self) -> None:

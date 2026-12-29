@@ -31,7 +31,7 @@ KEEP_RESULTS = timedelta(days=30)  # after that, look again: details get correct
 KEPT = (Status.VERIFIED, Status.DIFFERS, Status.RETRACTED)
 _SAVE_EVERY = 1.0  # seconds
 _NEVER_FINISHED = "The check was interrupted several times. Start it again, or upload the file again."
-_OUR_FAULT = "Something went wrong on the server, so the check couldn't be finished. You can start it again."
+_OUR_FAULT = "Something went wrong on the server, so the check couldn’t be finished. You can start it again."
 
 
 class Deleted(Exception):
@@ -165,7 +165,7 @@ class Worker:
                     Revision.uploaded_at < a_while_ago,
                     Revision.id.not_in(unfinished),
                 )
-                .values(state=RevisionState.UNREADABLE, problem="This file couldn't be read. Upload it again.")
+                .values(state=RevisionState.UNREADABLE, problem="This file couldn’t be read. Upload it again.")
             )
 
     async def tidy_up(self) -> None:

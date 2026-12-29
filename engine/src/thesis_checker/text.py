@@ -55,6 +55,11 @@ def fold(text: str) -> str:
     return " ".join(token.word for token in tokens(plain(text)))
 
 
+def count(number: int, noun: str) -> str:
+    """1 reference, 2 references"""
+    return f"{number:,} {noun}{'' if number == 1 else 's'}"
+
+
 def similarity(a: str, b: str) -> float:
     """How alike two folded strings are, from 0 to 1."""
     return fuzz.ratio(a, b) / 100

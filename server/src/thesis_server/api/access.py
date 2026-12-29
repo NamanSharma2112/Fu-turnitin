@@ -95,7 +95,7 @@ Me = Annotated[SignedIn, Depends(signed_in)]
 async def owned_project(project_id: UUID, me: Me, session: Session) -> Project:
     project = await session.scalar(select(Project).where(Project.id == project_id, Project.owner_id == me.user.id))
     if project is None:
-        raise HTTPException(404, "This project doesn't exist.")
+        raise HTTPException(404, "This project doesn’t exist.")
     return project
 
 
@@ -104,7 +104,7 @@ async def owned_check(check_id: UUID, me: Me, session: Session) -> Check:
         select(Check).join(Project).where(Check.id == check_id, Project.owner_id == me.user.id)
     )
     if check is None:
-        raise HTTPException(404, "This check doesn't exist.")
+        raise HTTPException(404, "This check doesn’t exist.")
     return check
 
 

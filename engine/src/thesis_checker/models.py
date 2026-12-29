@@ -85,7 +85,7 @@ class Status(StrEnum):
 STATUS_LABELS = {
     Status.VERIFIED: "Verified",
     Status.DIFFERS: "Details differ",
-    Status.UNVERIFIED: "Couldn't verify",
+    Status.UNVERIFIED: "Couldn’t verify",
     Status.RETRACTED: "Retracted or withdrawn",
     Status.NOT_CHECKED: "Not checked",
 }

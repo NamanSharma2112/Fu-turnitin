@@ -51,7 +51,7 @@ def read_bibtex(data: bytes) -> Document:
         line = text.count("\n", 0, match.start()) + 1
         body, at = _body(text, match.end(), "}" if match.group(2) == "{" else ")")
         if body is None:
-            notes.append(f"The entry on line {line} isn't closed properly and was skipped.")
+            notes.append(f"The entry on line {line} isn’t closed properly and was skipped.")
             continue
         if kind == "string":
             macros |= _fields(body, macros)

@@ -47,7 +47,7 @@ def main(argv: Sequence[str] | None = None) -> int:
 
 
 def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(prog="thesis-server", description="Runs and manages the thesis checker's server.")
+    parser = argparse.ArgumentParser(prog="thesis-server", description="Runs and manages the thesis checker’s server.")
     commands = parser.add_subparsers(dest="command", required=True, metavar="COMMAND")
     commands.add_parser("migrate", help="create or update the database tables")
     serve = commands.add_parser("serve", help="run the web server")
@@ -83,7 +83,7 @@ async def work(settings: Settings) -> None:
 async def add_user(settings: Settings, email: str, password: str | None) -> int:
     email = email.strip().lower()
     if "@" not in email:
-        return _fail("That isn't an email address.")
+        return _fail("That isn’t an email address.")
     if password is None:
         return 1
     database = Database(settings.database_url)

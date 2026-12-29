@@ -36,7 +36,7 @@ export function Entry({ result, project, onNoted }: Props) {
               <ul>
                 {cited_in.map((context, index) => (
                   // biome-ignore lint/suspicious/noArrayIndexKey: the contexts never move
-                  <li key={index}>… {context} …</li>
+                  <li key={index}>{context}</li>
                 ))}
               </ul>
             </details>

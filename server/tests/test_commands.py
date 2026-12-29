@@ -57,7 +57,7 @@ async def test_an_account_from_beginning_to_end(backstage: Backstage, run, capsy
 async def test_mistakes_are_explained(run, capsys: pytest.CaptureFixture[str]) -> None:
     for words, typed, message in (
         (("add-user", "ann@example.org"), "short", "at least 12"),
-        (("add-user", "ann"), PASSWORD, "isn't an email address"),
+        (("add-user", "ann"), PASSWORD, "isn’t an email address"),
         (("set-password", "nobody@example.org"), PASSWORD, "no account"),
         (("delete-user", "nobody@example.org"), "", "no account"),
     ):

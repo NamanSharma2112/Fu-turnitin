@@ -31,7 +31,7 @@ test("the year in brackets is marked, and a DOI in any case", () => {
   const entry = "Lee, A. (1968). Paris 1968. https://doi.org/10.1000/ABC";
   const pieces = mark(entry, [
     differs("year", "1968", "1969"),
-    differs("doi", "10.1000/abc", "This DOI isn't registered"),
+    differs("doi", "10.1000/abc", "This DOI isn’t registered"),
   ]);
   assert.deepEqual(pieces, [
     { text: "Lee, A. (", differs: false },

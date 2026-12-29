@@ -235,7 +235,7 @@ def cross_check(
     duplicates = find_duplicates(references)
     if not citations:
         return duplicates, [
-            "No citations were recognised in the text, so they weren't compared with the reference list."
+            "No citations were recognised in the text, so they weren’t compared with the reference list."
         ]
     if numbered:
         problems, unclear = _check_numbers(references, citations)
@@ -243,8 +243,8 @@ def cross_check(
         problems, unclear = _check_names(references, citations, fold(" ".join(block.text for block in blocks)))
     if unclear:
         note = (
-            "The citations in the text couldn't be matched to the reference list reliably, so missing and unused "
-            "references aren't reported."
+            "The citations in the text couldn’t be matched to the reference list reliably, so missing and unused "
+            "references aren’t reported."
         )
         return duplicates, [note]
     return problems + duplicates, []
@@ -296,7 +296,7 @@ def _check_names(
             reported.add(key)
             other = next((e for e in same_person if e.first & {fold_word(n) for n in citation.names} and e.years), None)
             years = " and ".join(sorted(other.years)) if other else ""
-            text = f"“{citation.text}” is cited, but isn't in the list."
+            text = f"“{citation.text}” is cited, but isn’t in the list."
             if other:
                 text = f"“{citation.text}” is cited, but the list has {years} for this author."
             ids = [other.reference.id] if other else []

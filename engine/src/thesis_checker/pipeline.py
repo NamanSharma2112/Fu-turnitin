@@ -206,7 +206,7 @@ class _Check:
                     continue  # OpenAlex knows whose it is
                 if not exists.get(doi, True):
                     is_doi = doi == case.reference.doi
-                    case.wrong_number(doi, "This DOI isn't registered" if is_doi else "arXiv has no such number")
+                    case.wrong_number(doi, "This DOI isn’t registered" if is_doi else "arXiv has no such number")
                 elif crossref is None or datacite is None:
                     case.unanswered = True
 

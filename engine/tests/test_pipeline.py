@@ -147,7 +147,7 @@ class TestDois:
     async def test_a_doi_that_was_never_registered(self) -> None:
         (result,) = await check(FakeServices(WORKS), f"{MADE_UP} https://doi.org/10.9999/made.up")
         assert result.status is Status.UNVERIFIED
-        assert "isn't registered" in result.differences[0].found
+        assert "isn’t registered" in result.differences[0].found
 
     async def test_a_registered_doi_that_no_database_has_is_not_called_wrong(self) -> None:
         services = FakeServices(WORKS, registered={"10.9999/rare"})

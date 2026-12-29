@@ -50,7 +50,7 @@ test("from the first draft to the second", async ({ page }) => {
   await page.goto("/");
   await expectAccessible(page);
   await signIn(page, "ann@example.org", "not the password");
-  await expect(page.getByRole("alert")).toContainText("isn't right");
+  await expect(page.getByRole("alert")).toContainText("isn’t right");
   await signIn(page, "ann@example.org");
   await expect(page.getByRole("heading", { name: "Your projects" })).toBeVisible();
   await expectAccessible(page);
@@ -80,7 +80,10 @@ test("from the first draft to the second", async ({ page }) => {
   const turtles = page.getByRole("article").filter({ hasText: "Turtles of the northern shore" });
   await expect(turtles.locator("mark")).toHaveText("2004");
   await expect(turtles).toContainText("2011 yours says 2004");
-  await expect(page.getByText("“Okafor, 1999” is cited, but isn't in the list.")).toBeVisible();
+  await expect(page.getByText("“Okafor, 1999” is cited, but isn’t in the list.")).toBeVisible();
+  const paragraph = /^Stings are dangerous .+ \(Frost, 2015\)\.$/; // short enough to be shown whole
+  await expect(page.locator(".citations .soft").first()).toHaveText(paragraph);
+  await expect(turtles.locator("details li")).toHaveText(paragraph);
   await page.getByRole("button", { name: "Verified 1" }).click();
   await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("article")).toContainText("Optic neuropathy");
@@ -164,7 +167,7 @@ test("someone else’s project stays hidden", async ({ page, browser }) => {
   const other = await (await browser.newContext()).newPage();
   await other.goto(page.url());
   await signIn(other, "bo@example.org");
-  await expect(other.getByRole("alert")).toHaveText("This project doesn't exist.");
+  await expect(other.getByRole("alert")).toHaveText("This project doesn’t exist.");
   await expect(other.getByText("Only for Ann")).toHaveCount(0);
 });
 

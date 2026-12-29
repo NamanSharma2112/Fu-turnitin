@@ -12,5 +12,5 @@ def decode(data: bytes) -> str:
         except UnicodeDecodeError:
             text = data.decode("cp1252", errors="replace")
     if "\x00" in text:
-        raise UnreadableFile("This doesn't look like a text file.")
+        raise UnreadableFile("This doesn’t look like a text file.")
     return text.replace("\r\n", "\n").replace("\r", "\n")

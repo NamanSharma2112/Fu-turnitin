@@ -6,7 +6,7 @@ from rapidfuzz import fuzz
 
 from ..citations import cross_check, find_citations, text_around
 from ..models import Citation, CitationProblem, Document, Reference
-from ..text import fold
+from ..text import count, fold
 from . import embedded
 from .errors import UnreadableFile
 from .fields import find_arxiv, find_doi
@@ -25,7 +25,7 @@ def read_docx(data: bytes) -> Document:
     walker = Walker(_styles(package), sources)
     main = package.xml(package.main)
     if main is None:
-        raise UnreadableFile("This isn't a Word document.")
+        raise UnreadableFile("This isn’t a Word document.")
     walker.read(main, _targets(package, package.main))
     for kind in ("footnotes", "endnotes"):
         for part in package.related(package.main, kind):
@@ -61,7 +61,7 @@ def read_docx(data: bytes) -> Document:
             "No reference list was found, so the works cited through your reference manager are checked instead."
         )
     if walker.unreadable:
-        notes.append(f"{walker.unreadable} citations from a reference manager couldn't be read.")
+        notes.append(f"{count(walker.unreadable, 'citation')} from a reference manager couldn’t be read.")
     return Document(kind="docx", references=references, citations=citations, citation_problems=problems, notes=notes)
 
 

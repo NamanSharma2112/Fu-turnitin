@@ -182,7 +182,7 @@ class TestReadingSafely:
     async def test_it_gives_the_reason(self, tmp_path) -> None:
         path = tmp_path / "a.bib"
         path.write_bytes(b"\x00\x01")
-        with pytest.raises(UnreadableFile, match="doesn't look like a text file"):
+        with pytest.raises(UnreadableFile, match="doesn’t look like a text file"):
             await read_safely(path)
 
     async def test_running_out_of_memory_or_time_only_ends_that_process(self, tmp_path) -> None:

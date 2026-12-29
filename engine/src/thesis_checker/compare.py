@@ -161,9 +161,9 @@ def _describe(v: Verdict, printed: Printed) -> None:
     if v.names.verdict in (Names.PARTLY, Names.DIFFERENT):
         differs("authors", ", ".join(v.names.strangers), name_list(record.authors))
     elif v.names.verdict is Names.UNPRINTED:
-        v.notes.append("The reference doesn't name an author.")
+        v.notes.append("The reference doesn’t name an author.")
     elif v.names.strangers:
-        v.notes.append(f"The database doesn't list {', '.join(v.names.strangers)} as an author.")
+        v.notes.append(f"The database doesn’t list {', '.join(v.names.strangers)} as an author.")
     elif v.names.left_out and not printed.reference.more_authors:
         v.notes.append(
             f"The database lists {len(record.authors)} authors. The reference leaves out {v.names.left_out}."

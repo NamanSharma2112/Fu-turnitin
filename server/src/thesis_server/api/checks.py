@@ -33,9 +33,9 @@ async def start_check(new: CheckIn, project: OwnProject, session: Session, share
         select(Revision).where(Revision.id == new.revision_id, Revision.project_id == project.id)
     )
     if revision is None:
-        raise HTTPException(404, "This draft doesn't exist.")
+        raise HTTPException(404, "This draft doesn’t exist.")
     if revision.state != RevisionState.READY or revision.document is None:
-        raise HTTPException(409, "This file hasn't been read yet.")
+        raise HTTPException(409, "This file hasn’t been read yet.")
     total = len(revision.document["references"])
     if not total:
         raise HTTPException(409, "There are no references in this file.")
@@ -58,7 +58,7 @@ async def get_check(check: OwnCheck, session: Session) -> CheckOut:
 @router.get("/checks/{check_id}/report")
 async def get_report(check: OwnCheck, session: Session) -> ReportOut:
     if check.state != CheckState.DONE:
-        raise HTTPException(409, "This check isn't finished.")
+        raise HTTPException(409, "This check isn’t finished.")
     [about] = await revisions_of(session, check.project_id, check.revision_id)
     revision = await session.get_one(Revision, check.revision_id)
     document = Document.model_validate(revision.document)
@@ -99,7 +99,7 @@ async def check_by_hand(key: Key, note: NoteIn, project: OwnProject, session: Se
     """The author looked this reference up. What they found stays with it until the reference changes."""
     known = select(Result.position).join(Check).where(Check.project_id == project.id, Result.reference_key == key)
     if await session.scalar(known.limit(1)) is None:
-        raise HTTPException(404, "This reference doesn't exist.")
+        raise HTTPException(404, "This reference doesn’t exist.")
     values = {"project_id": project.id, "reference_key": key, "note": note.note}
     saved = await session.scalars(
         insert(CheckedByHand)

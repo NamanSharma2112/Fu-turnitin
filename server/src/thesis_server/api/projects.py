@@ -82,7 +82,7 @@ async def upload(
     suffix = PurePosixPath(name).suffix.lower()
     if suffix not in READERS:
         raise HTTPException(
-            415, "Upload a Word file (.docx), a BibTeX file (.bib) or a RIS file (.ris). Other files can't be read yet."
+            415, "Upload a Word file (.docx), a BibTeX file (.bib) or a RIS file (.ris). Other files can’t be read yet."
         )
     too_large = HTTPException(413, f"This file is larger than {limit // 1024**2} MB.")
     if int(request.headers.get("content-length") or 0) > limit:
@@ -98,7 +98,7 @@ async def upload(
             raise HTTPException(400, "This file is empty.")
         # Locks the project, so that two uploads at once don't get the same number.
         if not await session.scalar(select(Project.id).where(Project.id == project.id).with_for_update()):
-            raise HTTPException(404, "This project doesn't exist.")
+            raise HTTPException(404, "This project doesn’t exist.")
         last = await session.scalar(select(func.max(Revision.number)).where(Revision.project_id == project.id))
         revision.number = (last or 0) + 1
         session.add(revision)
@@ -143,7 +143,7 @@ async def _revision(session: Session, project: Project, revision_id: UUID) -> Re
         select(Revision).where(Revision.id == revision_id, Revision.project_id == project.id)
     )
     if revision is None:
-        raise HTTPException(404, "This draft doesn't exist.")
+        raise HTTPException(404, "This draft doesn’t exist.")
     return revision
 
 

@@ -93,7 +93,7 @@ class Caller:
             if self._on_send:
                 for item in content:
                     self._on_send(Sent(self.service, purpose, item))
-            reason, failures = "didn't answer", 0
+            reason, failures = "didn’t answer", 0
             for attempt in range(TRIES):
                 await self._wait_for_turn()
                 self._stop_if_down()
@@ -101,7 +101,7 @@ class Caller:
                     response = await self._client.request(method, url, timeout=timeout or self._timeout, **options)
                 except httpx.TransportError as error:
                     reason = (
-                        "took too long to answer" if isinstance(error, httpx.TimeoutException) else "can't be reached"
+                        "took too long to answer" if isinstance(error, httpx.TimeoutException) else "can’t be reached"
                     )
                     failures += 1
                 else:

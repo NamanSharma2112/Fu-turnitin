@@ -31,7 +31,7 @@ async def login(credentials: Credentials, request: Request, response: Response, 
     async with shared.database.session() as session:
         user = await session.scalar(select(User).where(User.email == credentials.email))
     if not await is_correct(credentials.password, user.password_hash if user else None) or user is None:
-        raise HTTPException(401, "The email address or password isn't right.")
+        raise HTTPException(401, "The email address or password isn’t right.")
     async with shared.database.session() as session:
         await session.execute(
             delete(FailedLogin).where(FailedLogin.email == credentials.email, FailedLogin.address == address)
@@ -62,7 +62,7 @@ async def change_password(
     if not await is_correct(passwords.current, me.user.password_hash):
         session.add(attempt)
         await session.commit()
-        raise HTTPException(400, "Your current password isn't right.")
+        raise HTTPException(400, "Your current password isn’t right.")
     if problem := problem_with(passwords.new):
         raise HTTPException(400, problem)
     me.user.password_hash = hash_password(passwords.new)

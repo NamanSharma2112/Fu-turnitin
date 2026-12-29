@@ -482,7 +482,7 @@ dialog .uploader {
   display: flex;
   flex-wrap: wrap;
   grid-column: 1 / -1;
-  align-items: center;
+  align-items: baseline;
   gap: 0.25rem 1rem;
 }
 

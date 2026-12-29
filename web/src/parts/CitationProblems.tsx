@@ -35,7 +35,7 @@ export function CitationProblems(props: { problems: CitationProblem[]; results: 
               {kind === "duplicate" && (
                 <p className="printed">{printed.get(problem.reference_ids[0] ?? "")}</p>
               )}
-              {problem.context && <p className="soft">… {problem.context} …</p>}
+              {problem.context && <p className="soft">{problem.context}</p>}
             </li>
           ))}
         </ul>

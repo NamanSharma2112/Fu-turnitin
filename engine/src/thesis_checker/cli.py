@@ -16,16 +16,17 @@ from .models import STATUS_LABELS, CheckReport, CitationProblem, Document, Recor
 from .pipeline import Settings, check_references
 from .readers import READERS, UnreadableFile, read
 from .services import Sent
+from .text import count
 
 ALL_VERIFIED, NEEDS_ATTENTION, FAILED = 0, 1, 2
 
 _ORDER = (Status.RETRACTED, Status.DIFFERS, Status.UNVERIFIED, Status.NOT_CHECKED, Status.VERIFIED)
 _MEANING = {
-    Status.RETRACTED: "The work exists, but it was retracted or withdrawn. Don't rely on it without saying so.",
-    Status.DIFFERS: "The work exists, but some details don't match. Check them against the work itself.",
-    Status.UNVERIFIED: "No database has it. That doesn't mean it's wrong: books, theses, web pages, and older or "
+    Status.RETRACTED: "The work exists, but it was retracted or withdrawn. Don’t rely on it without saying so.",
+    Status.DIFFERS: "The work exists, but some details don’t match. Check them against the work itself.",
+    Status.UNVERIFIED: "No database has it. That doesn’t mean it’s wrong: books, theses, web pages, and older or "
     "non-English works are often missing. Open the source yourself and make sure it says what you cite it for.",
-    Status.NOT_CHECKED: "A database didn't answer, so these aren't finished. Run the check again later.",
+    Status.NOT_CHECKED: "A database didn’t answer, so these aren’t finished. Run the check again later.",
     Status.VERIFIED: "",
 }
 _FIELDS = {"title": "Title", "authors": "Authors", "year": "Year", "doi": "DOI", "arxiv": "arXiv number"}
@@ -41,9 +42,9 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         document = read(args.file.read_bytes(), args.file.suffix)
     except OSError as error:
-        return _fail(f"Can't open {args.file}: {error.strerror}")
+        return _fail(f"Can’t open {args.file}: {error.strerror}")
     except UnreadableFile as error:
-        return _fail(f"Can't read {args.file}: {error}")
+        return _fail(f"Can’t read {args.file}: {error}")
 
     if args.list_only:
         print(document.model_dump_json(indent=2) if args.json else _listing(document))
@@ -91,7 +92,7 @@ def _show_progress(done: int, total: int) -> None:
 
 def _readable(report: CheckReport, *, everything: bool) -> str:
     counts = report.counts()
-    lines = [f"{len(report.results)} references checked", ""]
+    lines = [f"{count(len(report.results), 'reference')} checked", ""]
     lines += [f"  {STATUS_LABELS[status]:<24}{counts[status]:>4}" for status in _ORDER if counts[status]]
     for status in _ORDER:
         chosen = [r for r in report.results if r.status is status]
@@ -137,11 +138,12 @@ def _one_problem(problem: CitationProblem, printed: dict[str, str]) -> Iterator[
     if problem.kind == "duplicate":
         yield from _wrap(f"same as: {printed[problem.reference_ids[0]]}", "    ")
     if problem.context:
-        yield from _wrap(f"“… {problem.context} …”", "    ")
+        yield from _wrap(f"“{problem.context}”", "    ")
 
 
 def _listing(document: Document) -> str:
-    lines = [f"{len(document.references)} references and {len(document.citations)} citations found", ""]
+    references, citations = count(len(document.references), "reference"), count(len(document.citations), "citation")
+    lines = [f"{references} and {citations} found", ""]
     for reference in document.references:
         lines += _wrap(f"[{reference.label or reference.id}] {reference.raw}", "  ")
     return "\n".join(lines + [line for note in document.notes for line in ("", *_wrap(note, ""))])
