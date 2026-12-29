@@ -21,3 +21,4 @@ data/
 *.docx
 !engine/tests/fixtures/*.docx
 pan25*/
+*.tsbuildinfo
