@@ -335,7 +335,7 @@ async def test_everything_sent_is_reported_before_it_goes() -> None:
     async with httpx.AsyncClient(transport=services.transport) as http:
         await OpenAlex(http, None, log.append).search([["prospect", "theory"]])
         await Crossref(http, None, log.append).search("Kahneman 1979 Prospect theory")
-        await DataCite(http, log.append).search("prospect")
+        await DataCite(http, on_send=log.append).search("prospect")
         await DoiRegistry(http, log.append).is_registered("10.2307/1914185")
     assert [(s.service, s.content) for s in log] == [
         ("OpenAlex", "prospect theory"),

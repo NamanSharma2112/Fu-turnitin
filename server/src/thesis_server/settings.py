@@ -20,7 +20,7 @@ class Settings(BaseSettings):
     files: Path = Path("data/files")
     web: Path | None = None  # the built web pages
     largest_upload: int = Field(default=50 * 1024 * 1024, gt=0, le=LARGEST_UPLOAD)
-    contact_email: str | None = None  # of whoever runs the server. Sent to Crossref, which is faster with one
+    contact_email: str | None = None  # of whoever runs the server. Crossref and DataCite are faster with one
     openalex_key: SecretStr | None = None
 
     @field_validator("public_url")

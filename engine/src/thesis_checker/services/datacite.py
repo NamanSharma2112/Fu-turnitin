@@ -20,8 +20,11 @@ _TYPES = {
 class DataCite:
     name = "DataCite"
 
-    def __init__(self, client: httpx.AsyncClient, on_send: OnSend | None = None) -> None:
-        self.caller = Caller(self.name, client, per_second=3, at_once=3, timeout=15, on_send=on_send)
+    def __init__(self, client: httpx.AsyncClient, contact: str | None = None, on_send: OnSend | None = None) -> None:
+        """`contact` is an email address for whoever runs this. With one, DataCite allows twice as many questions."""
+        self._contact = {"mailto": contact} if contact else {}
+        pace = (1000 if contact else 500) / 300  # it counts them over five minutes
+        self.caller = Caller(self.name, client, per_second=pace, at_once=3, timeout=15, on_send=on_send)
 
     async def by_doi(self, dois: list[str]) -> dict[str, Record]:
         """One question for them all, and nobody else can answer it, so it's worth a longer wait than a search."""
@@ -44,7 +47,12 @@ class DataCite:
         timeout: float | None = None,  # noqa: ASYNC109 - passed on to httpx
     ) -> list[Record]:
         response = await self.caller.request(
-            "GET", "https://api.datacite.org/dois", purpose=purpose, content=content, params=params, timeout=timeout
+            "GET",
+            "https://api.datacite.org/dois",
+            purpose=purpose,
+            content=content,
+            params=params | self._contact,
+            timeout=timeout,
         )
         items = response.json().get("data") or [] if response else []
         return [record for item in items if (record := to_record(item.get("attributes") or {}))]

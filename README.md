@@ -78,7 +78,7 @@ uv run thesis-checker thesis.docx
 | What | Goes to | When |
 |---|---|---|
 | Titles, authors, years and DOIs from your references | OpenAlex, Crossref, DataCite and doi.org | When you start a check |
-| The email address in `THESIS_CONTACT_EMAIL`, if there is one | Crossref | With every search |
+| The email address in `THESIS_CONTACT_EMAIL`, if there is one | Crossref and DataCite | With every question to them |
 
 The text of the thesis and the account of its author are never sent. Every project has a page that lists everything that was sent for it, and the command line has `--show-sent`.
 

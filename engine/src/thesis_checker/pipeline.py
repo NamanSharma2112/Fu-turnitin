@@ -44,7 +44,7 @@ _GREEK = {"alpha", "beta", "gamma", "delta", "epsilon", "kappa", "lambda", "sigm
 @dataclass(frozen=True)
 class Settings:
     openalex_key: str | None = None  # optional
-    contact: str | None = None  # optional: an email address for whoever runs this, which makes Crossref faster
+    contact: str | None = None  # optional: an email address for whoever runs this. See Crossref and DataCite
 
 
 @dataclass
@@ -117,7 +117,7 @@ async def check_references(
 ) -> list[ReferenceResult]:
     """Checks every reference. `on_send` is told about everything that leaves this machine."""
     settings = settings or Settings()
-    headers = {"User-Agent": USER_AGENT + (f" (mailto:{settings.contact})" if settings.contact else "")}
+    headers = {"User-Agent": USER_AGENT}
     async with httpx.AsyncClient(headers=headers, transport=transport, follow_redirects=True) as client:
         return await _Check(client, settings, references, on_progress, on_send).run()
 
@@ -132,7 +132,7 @@ class _Check:
         on_send: OnSend | None,
     ) -> None:
         self.crossref = Crossref(client, settings.contact, on_send)
-        self.datacite = DataCite(client, on_send)
+        self.datacite = DataCite(client, settings.contact, on_send)
         self.openalex = OpenAlex(client, settings.openalex_key, on_send)
         self.registry = DoiRegistry(client, on_send)
         self.cases = [_Case(Printed(r), title_phrases(r), search_words(r)) for r in references]

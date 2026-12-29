@@ -338,6 +338,14 @@ class TestPrivacy:
         assert {r.url.scheme for r in services.requests} == {"https"}
         assert log and all(entry.content for entry in log)
 
+    async def test_the_contact_address_goes_only_to_those_who_ask_for_it(self) -> None:
+        services = FakeServices(WORKS)
+        settings = Settings(contact="library@example.org")
+        await check_references(refs(MADE_UP, f"{GOOD} doi:10.9999/x"), settings, transport=services.transport)
+        told = {r.url.host for r in services.requests if "library" in f"{r.url} {dict(r.headers)}"}
+        assert {r.url.host for r in services.requests} == {OPENALEX, CROSSREF, DATACITE, REGISTRY}
+        assert told == {CROSSREF, DATACITE}
+
     async def test_no_request_is_missing_from_the_log(self) -> None:
         log: list[Sent] = []
         services = FakeServices(WORKS)
