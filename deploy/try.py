@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the containers and walks through the app once: first reachable from this computer only, then behind Caddy.
 
-Removes everything it started. Needs only Docker and Python, with ports 80, 443 and 8765 free. Asks no outside service.
+Removes everything it started. Needs only Docker and Python, with ports 8765 to 8767 free. Asks no outside service.
 """
 
 from __future__ import annotations
@@ -20,13 +20,15 @@ from http.cookiejar import CookieJar
 from pathlib import Path
 from typing import Any
 
-PORT = 8765
+HERE = "http://localhost:8765"
+PLAIN, PUBLIC = "http://localhost:8766", "https://localhost:8767"  # as in trial.yaml
 EMAIL = "trial@example.org"
 LIBRARY = b"@article{barro1990, author={Barro, Robert J.}, title={Government Spending in a Simple Model}, year={1990}}"
 SETTINGS = os.environ | {
+    "COMPOSE_FILE": os.environ.get("COMPOSE_FILE", "compose.yaml") + os.pathsep + "deploy/trial.yaml",
     "COMPOSE_PROJECT_NAME": "thesis-trial",
     "DATABASE_PASSWORD": secrets.token_hex(16),
-    "THESIS_PORT": str(PORT),
+    "THESIS_PORT": "8765",
 }
 
 
@@ -70,12 +72,11 @@ class Visitor:
 
 
 def walk_through() -> None:
-    here = f"http://localhost:{PORT}"
-    start(here, "server", "worker")
+    start(HERE, "server", "worker")
     made = compose("exec", "-T", "server", "thesis-server", "add-user", EMAIL, "--generate")
     password = made.partition("Password: ")[2].split()[0]
 
-    ann = Visitor(here)
+    ann = Visitor(HERE)
     ann.sign_in(password)
     project = "/api/projects/" + ann.ask("POST", "/api/projects", {"title": "Trial"})["id"]
     ann.ask("POST", project + "/revisions", LIBRARY, **{"X-File-Name": "library.bib"})
@@ -83,18 +84,18 @@ def walk_through() -> None:
     assert draft["state"] == "ready", draft
     print("Read an upload")
 
-    start("https://localhost")
+    start(PUBLIC)
     # For "localhost", Caddy signs the certificate itself.
     find = 'cat "$(find /data -path "*/authorities/local/root.crt")" || true'
     certificate = ask_until(bool, lambda: compose("exec", "-T", "caddy", "sh", "-c", find))
-    ann = Visitor("https://localhost", trusts=certificate)
-    with ann.browser.open("http://localhost/") as page:
-        assert page.url == "https://localhost/", page.url
+    ann = Visitor(PUBLIC, trusts=certificate)
+    with ann.browser.open(PLAIN + "/") as page:
+        assert page.url == PUBLIC + "/", page.url
         assert "script-src 'self'" in page.headers["Content-Security-Policy"]
         html = page.read().decode()
     scripts = re.findall(r'src="(/assets/[^"]+\.js)"', html)
     assert scripts, html
-    with ann.browser.open("https://localhost" + scripts[0]) as script:
+    with ann.browser.open(PUBLIC + scripts[0]) as script:
         assert script.status == 200
     ann.sign_in(password)
     assert [found["id"] for found in ann.ask("GET", project)["revisions"]] == [draft["id"]], "The upload is gone"
